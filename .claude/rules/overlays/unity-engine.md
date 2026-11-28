@@ -59,9 +59,24 @@ the same repo follow core unchanged.
   `[SerializeReference]`; a field whose values derive from
   `UnityEngine.Object` — assets, components — never does, since Unity already
   serializes it as a reference.
+- The Unity Editor compiles C# `9.0`: code uses no language feature
+  newer than that. Each of these is a compile error: a file-scoped
+  namespace, `global using`, `record struct`, a constant interpolated
+  string, a raw string literal, a `required` member, a list pattern, a
+  primary constructor on a type that is not a record, and a collection
+  expression. Namespaces are therefore block-scoped: core's file-scoped
+  namespace rule does not apply to this code, and an `.editorconfig`
+  that covers this code sets
+  `csharp_style_namespace_declarations = block_scoped` for it. Of
+  C# `9.0` itself, Unity does not support covariant return types or
+  module initializers.
 - Records and `init` setters compile only when the assembly declares
   `System.Runtime.CompilerServices.IsExternalInit`; each assembly that uses
   them declares it once, as an `internal static class`.
+- Immutable data created by code the per-frame rule below covers is a
+  `struct`, never a record: a C# `9.0` record is a reference type, so
+  creating one allocates, and `record struct` needs C# `10`. Core's
+  "prefer records" does not extend to that data.
 - `Awake` initializes the component's own state and sets up its references,
   caching in fields the `GetComponent` results for components on its own
   GameObject; `Start` runs any setup that reads another object's state —
