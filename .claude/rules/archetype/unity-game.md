@@ -65,9 +65,49 @@ Conventions
   code, assets, or `StreamingAssets/`.
 
 Testing
-- Core's red/green/refactor binds code. Asset data — scene layout, art,
-  animation curves, material values, ScriptableObject tuning numbers — has
-  no test-first step.
+- Core's red/green/refactor binds code. Four kinds of work have no
+  test-first step, because a person judges the result by eye or by
+  feel, or because they hold no decision to specify:
+  - Asset data — scene layout, art, animation curves, material values,
+    ScriptableObject tuning numbers.
+  - Presentation code — a type whose members do nothing but show or play
+    what they are handed: each takes the values to present as parameters
+    and passes them, or a value mapped from them, to Unity objects the
+    type holds — a material, a UI element, an animator, a VFX, an audio
+    source. Such a type compares nothing except against `null`, calls no
+    plain-C# logic, reads no time, and schedules none of its own code to
+    run later: no `Invoke`, coroutine, or `await`. It may start an
+    effect Unity itself runs over time with a duration it is handed.
+    Whatever decides what is presented or when — a threshold, a
+    condition, a timing or a delay that code counts — is a game rule in
+    a plain C# class, test-first; a component that is not presentation
+    code calls it and hands the view the result.
+  - Component glue — a member of a component that is not presentation
+    code, when the member does only what the "components are humble"
+    convention leaves to a component: it reads
+    input or Unity state, passes it to plain-C# logic, and applies the
+    result. It may hold input or Unity state in a field, unchanged, from
+    the callback that receives it to the call that passes it on. A
+    member that compares what it reads against anything but `null`,
+    computes with it, or times it is not glue; that part moves to a
+    plain C# class, test-first.
+  - A prototype — a type whose name ends in `Prototype`, written to find
+    out how a mechanic plays or feels. The "components are humble"
+    convention does not bind it: it may hold game rules in a component,
+    untested. One is written only when the task asks for a prototype.
+- Of those four, only component glue is owed a test: each glue member
+  that applies a result has that result asserted by a PlayMode test that
+  runs the component. One test class may cover several members. The
+  change that adds or alters such a member writes or updates the test,
+  after the member — the change that keeps a prototype included, for
+  the glue that remains. Asset data, presentation code, and prototypes
+  are owed no test, and the overlay's PlayMode rule does not extend to
+  them.
+- A prototype becomes a kept feature only on the maintainer's
+  instruction. The change that keeps it extracts its game rules into
+  plain C# classes, covers them with EditMode tests, and renames what
+  remains without the suffix, so no kept feature has a type named
+  `…Prototype`.
 - CI builds a player for every platform the game ships on, besides running
   the tests: the Editor runs scripts on Mono and managed code stripping
   happens only when a player is built, so IL2CPP and stripping failures
