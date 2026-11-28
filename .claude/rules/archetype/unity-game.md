@@ -39,7 +39,28 @@ Conventions
   method whose name ends in `InChildren` or `InParent`, never a `Transform`
   member that yields another `Transform` (`Find`, `GetChild`, `parent`,
   `root`, or enumerating its children), and never a static field holding
-  an instance.
+  an instance. The contact rule below is the one exception.
+- The other party of a physics contact is known only when the contact
+  happens, so no field can hold it. A component resolves it to a
+  component with `GetComponentInParent<T>()`, called on the collider the
+  contact reports and on nothing else: the `Collider` or `Collider2D`
+  parameter of an `OnTrigger…` message, the `collider` of a `Collision`,
+  `Collision2D`, `RaycastHit`, `RaycastHit2D`, or
+  `ControllerColliderHit`, or a collider a physics query returns or
+  writes into a buffer. The call checks the collider's own GameObject
+  first and then each parent, so the same call serves a collider on the
+  object's root and one on a child of it. Any member of the contact or
+  of its collider whose value is the other party's collider, rigidbody,
+  articulation body, GameObject, or Transform is used as it is, with no
+  lookup. No lookup starts from any of them but the collider — a
+  `Collision`'s `transform` is the Rigidbody's when the collider has
+  one, not the collider's — and no other lookup the rule above bans is
+  used.
+- Both rules bind all code in the `<GameName>` assembly, whatever its
+  type and whichever message runs it: a type that is not a component is
+  bound, and so are a component's `Reset` and `OnValidate`. They do not
+  bind code in `<GameName>.Editor` — Editor scripts that build or modify
+  scenes and prefabs — or in the test assemblies.
 - Nothing in a player build is secret: no keys, credentials, or tokens in
   code, assets, or `StreamingAssets/`.
 
