@@ -12,6 +12,25 @@ Structure (replaces `core/architecture.md`)
   `<GameName>.Editor`); tests under `Assets/<GameName>/Tests/EditMode/`
   (`<GameName>.EditModeTests`) and `Assets/<GameName>/Tests/PlayMode/`
   (`<GameName>.PlayModeTests`).
+- `<GameName>` is the game's one runtime assembly unless the root
+  `CLAUDE.md` has a section headed `## Runtime assemblies`. That section
+  holds one ordered list of two or more layers, lowest first, each item
+  a layer name and, after a dash, what the layer holds. Each layer is
+  then a runtime assembly `<GameName>.<Layer>` in
+  `Assets/<GameName>/Scripts/<Layer>/`, and there is no `<GameName>`
+  assembly and no `Scripts/Runtime/`. No layer is named `Runtime`,
+  `Editor`, `EditModeTests`, or `PlayModeTests`.
+- Of the game's runtime assemblies, a layer's assembly references only
+  those listed before it, so no two reference each other. The rule is
+  about the game's own assemblies: which package and third-party
+  assemblies a layer references is outside it. `<GameName>.Editor` and
+  the test assemblies reference runtime assemblies; no runtime assembly
+  references them.
+- A new type goes in the layer whose description covers it; a change
+  first asks the maintainer when none does or more than one does. The
+  list is edited only on the maintainer's instruction: adding,
+  removing, renaming, or reordering a layer is an architecture decision,
+  never a side effect of a change.
 - Third-party content imported into `Assets/` keeps its own top-level folder
   and is never edited in place.
 - Every binary file under `Assets/` — textures, audio, models, video, fonts,
@@ -56,8 +75,8 @@ Conventions
   `Collision`'s `transform` is the Rigidbody's when the collider has
   one, not the collider's — and no other lookup the rule above bans is
   used.
-- Both rules bind all code in the `<GameName>` assembly, whatever its
-  type and whichever message runs it: a type that is not a component is
+- Both rules bind all code in a runtime assembly, whatever its type and
+  whichever message runs it: a type that is not a component is
   bound, and so are a component's `Reset` and `OnValidate`. They do not
   bind code in `<GameName>.Editor` — Editor scripts that build or modify
   scenes and prefabs — or in the test assemblies.
