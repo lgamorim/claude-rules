@@ -1,6 +1,6 @@
 # Archetype — Unity package
 
-For Unity 6 packages and the C# libraries that feed them. Compose with the five
+For Unity packages and the C# libraries that feed them. Compose with the five
 core rules plus `archetype/library.md` for the engine-agnostic projects and
 `overlays/unity-engine.md` for the package's Unity side.
 

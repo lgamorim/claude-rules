@@ -78,6 +78,16 @@ changes a file under `examples/application/` or that workflow file, and
 - **A claim about how a library, framework, or runtime behaves is verified
   against the release the commit message names**, never taken from memory
   or from the handoff.
+- **A claim about Unity is verified against the Unity LTS release
+  `overlays/unity-engine.md` names in its first rule — the latest one**,
+  never against the editor version of a consuming project. The commit
+  message names that LTS by release and editor version, as that rule
+  writes them, and, for a claim about a package or an analyzer — the
+  Test Framework, Microsoft.Unity.Analyzers — the release of it that was
+  checked. When Unity ships a newer LTS, the next change to a Unity
+  module — `overlays/unity-engine.md`, `archetype/unity-game.md`,
+  `archetype/unity-package.md` — is a dedicated branch that re-verifies
+  all three against it and updates the release the overlay names.
 - **Don't add speculative profiles.** Profiles map to durable archetypes, not to
   lifecycle phases or every archetype×posture combination. There is deliberately
   no `scaffold`, `library-solo`, or `application-team` profile; posture is one

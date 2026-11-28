@@ -4,8 +4,24 @@ Add when the project has C# the Unity Editor compiles — a Unity game, or the
 Unity side of a package. These rules govern that code; plain .NET projects in
 the same repo follow core unchanged.
 
-- Unity 6 LTS+ APIs only; no back-compat shims. IL2CPP compatibility is a
-  requirement, not a nice-to-have.
+- This module and the Unity archetype imported with it, if any —
+  `archetype/unity-game.md` or `archetype/unity-package.md` — describe
+  Unity `6.3` LTS (editor `6000.3`), the latest Unity LTS release. No
+  earlier release is supported: code calls that release's APIs directly,
+  with no back-compat shim. A project whose editor is a newer release —
+  `m_EditorVersion` in `ProjectSettings/ProjectVersion.txt` of the Unity
+  project the repo builds and tests in — keeps to those modules and,
+  where they prescribe nothing else, may call an API that release adds.
+  An API that release marks obsolete is replaced as that release's
+  Scripting API directs. Where that release changes an API or behavior
+  one of those modules names, the change that meets the difference
+  records it in a path-scoped rule: a Markdown file in the project's own
+  `.claude/rules/` whose YAML frontmatter holds a `paths:` list of globs
+  matching the files the replaced statement governs, or the file that
+  already holds that list when one exists. That rule replaces the
+  module's statement only for the difference it records. A difference
+  that touches nothing those modules name owes no record.
+- IL2CPP compatibility is a requirement, not a nice-to-have.
 - Code reached only through reflection is marked `[Preserve]`, so managed code
   stripping keeps it; use `link.xml` only for types in assemblies you cannot
   annotate.

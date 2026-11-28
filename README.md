@@ -75,7 +75,7 @@ projects.
 |--------|----------------|
 | [`library.md`][library] | Shipped packages: `dotnet pack` in CI from day one, multi-TFM matrix, public API as a semver contract, `.UnitTests`/`.IntegrationTests` split. |
 | [`application.md`][application] | Single deployables: `.UnitTests`, no packing, config from `appsettings`/environment, relaxed docs at the app boundary. |
-| [`unity-package.md`][unity-package] | Unity 6 packages: UPM layout, engine-agnostic core, a managed oracle for any Burst backend, golden-corpus pipeline tests. |
+| [`unity-package.md`][unity-package] | Unity packages: UPM layout, engine-agnostic core, a managed oracle for any Burst backend, golden-corpus pipeline tests. |
 | [`unity-game.md`][unity-game] | Games shipped as a Unity player: replaces `core/architecture.md` with the `Assets/` layout and assembly names, humble components over plain-C# game rules, ScriptableObject data never written at runtime, no `Find`/singleton lookups, a player build per shipped platform in CI. |
 
 ### Overlays
@@ -159,7 +159,7 @@ C# the Unity Editor compiles.
 
 | Module | What it covers |
 |--------|----------------|
-| [`unity-engine.md`][unity-engine] | C# the Unity Editor compiles: IL2CPP and stripping, assembly definitions, `csc.rsp` compiler settings, Unity-safe null checks, serialized fields, lifecycle and `Awaitable`, allocation-free per-frame code, EditMode/PlayMode tests through the Unity CLI, `.meta` and YAML asset hygiene. |
+| [`unity-engine.md`][unity-engine] | C# the Unity Editor compiles, described as of the latest Unity LTS release: IL2CPP and stripping, assembly definitions, `csc.rsp` compiler settings, Unity-safe null checks, serialized fields, lifecycle and `Awaitable`, allocation-free per-frame code, EditMode/PlayMode tests through the Unity CLI, `.meta` and YAML asset hygiene. |
 
 #### Benchmarks
 
