@@ -84,6 +84,16 @@ the same repo follow core unchanged.
   is not deterministic. Subscriptions made in `OnEnable` are removed in
   `OnDisable`. Physics work — forces, Rigidbody movement — runs in
   `FixedUpdate`.
+- Input is read only in `Update` or in an Input System callback. Code
+  that needs it anywhere else — `FixedUpdate`, `LateUpdate`, an
+  `Awaitable` method — uses a field that `Update` or the callback
+  stored it in. `FixedUpdate` is where reading it breaks: it runs zero,
+  one, or several times per frame, so a press read there can be missed
+  or seen twice. A one-shot press or release is latched: the field is
+  set when it arrives, a frame without one leaves the field set, and
+  only the code that consumes it clears it, once it has acted on it.
+  The Input System's Update Mode stays at its default, Process Events
+  In Dynamic Update, which this rule assumes.
 - Async methods return `Awaitable`, message methods included
   (`async Awaitable Start()`) — never `async void`. A message method keeps
   the predefined name Unity documents for it, so core's `Async` suffix does
@@ -110,6 +120,14 @@ the same repo follow core unchanged.
   caller-owned buffer (`Physics.*NonAlloc`; the `Physics2D` overloads taking
   a results array or `List`). Objects that per-frame code creates come from
   a `UnityEngine.Pool.ObjectPool<T>`.
+- Reading `Renderer.material` or `Renderer.materials` makes Unity
+  instantiate a copy of each material for that renderer, and the code
+  that read it owns the copies: it keeps them in a field and destroys
+  each with `Object.Destroy` in `OnDestroy`. Code that only reads a
+  material's values reads `Renderer.sharedMaterial` or
+  `sharedMaterials`, which instantiate no material, and never writes
+  through them: a write changes the material asset for every renderer
+  that uses it.
 - Testing: EditMode tests drive core's TDD loop; behavior that needs the
   lifecycle, physics, or a loaded scene is tested in PlayMode tests, which
   play the role of `.IntegrationTests`. Core's "run `dotnet test`" means

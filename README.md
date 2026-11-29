@@ -76,7 +76,7 @@ projects.
 | [`library.md`][library] | Shipped packages: `dotnet pack` in CI from day one, multi-TFM matrix, public API as a semver contract, `.UnitTests`/`.IntegrationTests` split. |
 | [`application.md`][application] | Single deployables: `.UnitTests`, no packing, config from `appsettings`/environment, relaxed docs at the app boundary. |
 | [`unity-package.md`][unity-package] | Unity packages: UPM layout, engine-agnostic core, a managed oracle for any Burst backend, golden-corpus pipeline tests. |
-| [`unity-game.md`][unity-game] | Games shipped as a Unity player: replaces `core/architecture.md` with the `Assets/` layout and assembly names, one runtime assembly or the layers the root `CLAUDE.md` lists with one-way references between them, humble components over plain-C# game rules, ScriptableObject data never written at runtime, no `Find`/singleton lookups, a physics contact resolved with `GetComponentInParent` on the collider it reports, test-first for game rules but not for asset data, presentation code, component glue, or a type named `…Prototype`, a player build per shipped platform in CI. |
+| [`unity-game.md`][unity-game] | Games shipped as a Unity player: replaces `core/architecture.md` with the `Assets/` layout and assembly names, one runtime assembly or the layers the root `CLAUDE.md` lists with one-way references between them, humble components over plain-C# game rules, ScriptableObject data never written at runtime, no `Resources` folder, no `Find`/singleton lookups, a physics contact resolved with `GetComponentInParent` on the collider it reports, test-first for game rules but not for asset data, presentation code, component glue, or a type named `…Prototype`, a player build per shipped platform in CI. |
 
 ### Overlays
 
@@ -159,7 +159,7 @@ C# the Unity Editor compiles.
 
 | Module | What it covers |
 |--------|----------------|
-| [`unity-engine.md`][unity-engine] | C# the Unity Editor compiles, described as of the latest Unity LTS release: IL2CPP and stripping, assembly definitions, `csc.rsp` compiler settings, the C# `9.0` language floor with block-scoped namespaces, Unity-safe null checks, serialized fields, lifecycle and `Awaitable`, allocation-free per-frame code, EditMode/PlayMode tests through the Unity CLI and their conventions (internals through `InternalsVisibleTo`, expected logs declared, objects destroyed in teardown, comparers for float assertions, a `Slow` category), `.meta` and YAML asset hygiene. |
+| [`unity-engine.md`][unity-engine] | C# the Unity Editor compiles, described as of the latest Unity LTS release: IL2CPP and stripping, assembly definitions, `csc.rsp` compiler settings, the C# `9.0` language floor with block-scoped namespaces, Unity-safe null checks, serialized fields, lifecycle and `Awaitable`, input read only in `Update` or an Input System callback, allocation-free per-frame code, material instances destroyed by the code that made them, EditMode/PlayMode tests through the Unity CLI and their conventions (internals through `InternalsVisibleTo`, expected logs declared, objects destroyed in teardown, comparers for float assertions, a `Slow` category), `.meta` and YAML asset hygiene. |
 
 #### Benchmarks
 

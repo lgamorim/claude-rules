@@ -35,6 +35,13 @@ Structure (replaces `core/architecture.md`)
   and is never edited in place.
 - Every binary file under `Assets/` — textures, audio, models, video, fonts,
   plugin DLLs — is tracked by Git LFS through `.gitattributes`.
+- No folder named `Resources` exists under `Assets/<GameName>/`: Unity
+  puts every asset in such a folder into the player build, whether or
+  not anything uses it, unless the folder sits inside an `Editor`
+  folder. The ban covers that case too, so that it has one test. Code
+  in a runtime assembly reaches an asset through a serialized field. It
+  loads one through Addressables instead only when the task says so and
+  `Packages/manifest.json` lists `com.unity.addressables`.
 - No `dotnet pack` — the deliverable is the player build.
 
 Conventions
@@ -106,10 +113,11 @@ Testing
     convention leaves to a component: it reads
     input or Unity state, passes it to plain-C# logic, and applies the
     result. It may hold input or Unity state in a field, unchanged, from
-    the callback that receives it to the call that passes it on. A
-    member that compares what it reads against anything but `null`,
-    computes with it, or times it is not glue; that part moves to a
-    plain C# class, test-first.
+    the callback that receives it to the call that passes it on;
+    latching a press or release as the overlay's input rule describes
+    counts as holding it unchanged. A member that compares what it reads against
+    anything but `null`, computes with it, or times it is not glue; that
+    part moves to a plain C# class, test-first.
   - A prototype — a type whose name ends in `Prototype`, written to find
     out how a mechanic plays or feels. The "components are humble"
     convention does not bind it: it may hold game rules in a component,
