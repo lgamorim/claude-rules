@@ -118,6 +118,46 @@ the same repo follow core unchanged.
   without `-quit`). Async tests return `Task`, the return type the Test
   Framework documents for them. CI runs them headless (e.g. GameCI); never
   add tests that require manual interaction.
+- A test reaches an `internal` type or member through
+  `[assembly: InternalsVisibleTo("<TestAssembly>")]`; nothing is made
+  `public` for a test. The assembly under test declares the attribute
+  once for every test assembly that references it, in an
+  `AssemblyInfo.cs` beside its `.asmdef`.
+- A test fails when Unity logs an error, an assertion, or an exception
+  the test did not expect, and that default stays: no test sets
+  `LogAssert.ignoreFailingMessages`. A log the code under test is meant
+  to produce is declared with `LogAssert.Expect`, giving its `LogType`
+  and message, before that code runs.
+- A test destroys every `UnityEngine.Object` created while it runs, by
+  its own code or by the code under test, in `[TearDown]`, with
+  `Object.DestroyImmediate` on both platforms. The
+  Test Framework removes nothing between tests; `Object.Destroy` logs
+  an error in an EditMode test and, in a PlayMode test, destroys the
+  object only after the current frame's update, so a test that starts
+  in the same frame still finds it.
+- A PlayMode test creates the objects it needs — a `GameObject` with
+  the components under test, or an instance of the prefab under test —
+  and loads no scene that ships in a player.
+- A `float`, `Vector2`, `Vector3`, `Vector4`, `Quaternion`, or `Color`
+  is asserted equal through the `UnityEngine.TestTools.Utils` comparer
+  named for it — `FloatEqualityComparer`, `Vector2EqualityComparer`,
+  `Vector3EqualityComparer`, `Vector4EqualityComparer`,
+  `QuaternionEqualityComparer`, `ColorEqualityComparer` — never a bare
+  `Is.EqualTo` and never a `…ComparerWithEqualsOperator`:
+  `Is.EqualTo(expected).Using(Vector3EqualityComparer.Instance)`.
+  `Instance` carries the comparer's default tolerance, which stands
+  unless the task or a path-scoped rule gives another; that one is
+  passed to the comparer's constructor.
+- A test carries `[Category("Slow")]` only when the task or the
+  maintainer says so; an author who thinks a test is slow asks. Every
+  run core requires of a change — after each change and before the work
+  is declared finished — adds `-testCategory "!Slow"` to the CLI
+  arguments above. A change that adds or alters a `Slow` test also runs
+  `-testCategory "Slow"` before it is declared finished. In CI, the job
+  a change triggers passes `-testCategory "!Slow"` and a scheduled job
+  passes `-testCategory "Slow"`.
+- `[SetUp]` and `[TearDown]` methods that wait for frames or time are
+  `async Task`, as tests are; the Test Framework awaits them.
 - Keep the default Force Text asset serialization and Visible Meta Files
   modes. Commit every asset together with its `.meta` file, which holds the
   ID references resolve through, and move or rename assets inside the Editor.
