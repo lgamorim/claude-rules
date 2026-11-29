@@ -34,12 +34,20 @@ the same repo follow core unchanged.
   builds and tests in (for a package, the project its tests run in), never in
   Player Settings' Additional Compiler Arguments, since an argument defined in
   both can cause errors. Install `Microsoft.Unity.Analyzers` in that project
-  as a DLL labelled `RoslynAnalyzer`, with a `Default.ruleset` in the same
-  `Assets/` root raising `UNT0007`, `UNT0008`, `UNT0023`, and `UNT0029` from
+  as a DLL labelled `RoslynAnalyzer`, with no platform enabled in its
+  import settings, in `Assets/Microsoft.Unity.Analyzers/`, with no
+  `.asmdef` in that folder or directly in `Assets/`, and put a
+  `Default.ruleset` at that `Assets/` root
+  raising `UNT0007`, `UNT0008`, `UNT0023`, and `UNT0029` from
   their default `Info` to `Warning`, so the Editor compile reports its
-  diagnostics and `-warnaserror` fails on them. The build gate for this code
-  is a zero-warning Editor compile; core's `EnforceCodeStyleInBuild` and
-  `dotnet format` gates apply to SDK-style projects only.
+  diagnostics and `-warnaserror` fails on them. Placed so, all three
+  reach the assemblies that `.asmdef` files define, under `Assets/` and
+  in a package referenced by local path; an analyzer DLL in an
+  `.asmdef`'s folder or anywhere below it analyzes only that assembly
+  and those that reference it.
+  The build gate for this code is a zero-warning Editor compile; core's
+  `EnforceCodeStyleInBuild` and `dotnet format` gates apply to SDK-style
+  projects only.
 - A value whose type derives from `UnityEngine.Object` is null-checked with
   `== null` or `!= null`. Never `is null`, `is not null`, `?.`, `??`, or
   `??=`: they bypass Unity's overloaded equality and treat a destroyed
