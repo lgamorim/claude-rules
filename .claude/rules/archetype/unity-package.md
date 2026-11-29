@@ -9,8 +9,9 @@ core rules plus `archetype/library.md` for the engine-agnostic projects and
 - The package's tests run in a Unity project at
   `unity/<PackageName>.TestProject/`, which references the package by local
   path — `"file:../../com.<org>.<package>"`, relative to its `Packages/`
-  folder — in `Packages/manifest.json`; `csc.rsp` and the analyzer DLL live
-  in its `Assets/`.
+  folder — in `Packages/manifest.json`. The overlay's `csc.rsp`,
+  `Default.ruleset`, and analyzer DLL go in that project, placed as the
+  overlay says.
 - CI builds an IL2CPP player of the test project besides running the tests,
   since the Editor compile never exercises IL2CPP.
 - When a hot path has a native/Burst backend, keep a managed reference
