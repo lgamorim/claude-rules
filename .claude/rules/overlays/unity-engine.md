@@ -94,7 +94,7 @@ the same repo follow core unchanged.
   `FixedUpdate`.
 - Input is read only in `Update` or in an Input System callback. Code
   that needs it anywhere else — `FixedUpdate`, `LateUpdate`, an
-  `Awaitable` method — uses a field that `Update` or the callback
+  `async` method — uses a field that `Update` or the callback
   stored it in. `FixedUpdate` is where reading it breaks: it runs zero,
   one, or several times per frame, so a press read there can be missed
   or seen twice. A one-shot press or release is latched: the field is
@@ -102,8 +102,25 @@ the same repo follow core unchanged.
   only the code that consumes it clears it, once it has acted on it.
   The Input System's Update Mode stays at its default, Process Events
   In Dynamic Update, which this rule assumes.
-- Async methods return `Awaitable`, message methods included
-  (`async Awaitable Start()`) — never `async void`. A message method keeps
+- An asynchronous method — one marked `async`, or one that returns a
+  `Task` or an `Awaitable`, generic or not, without the keyword — takes
+  its return type from the type that declares it. A type deriving from
+  `MonoBehaviour` declares `Awaitable` or `Awaitable<T>`, message
+  methods included (`async Awaitable Start()`). Every other type
+  declares `Task` or `Task<T>` — a plain class or struct, an interface,
+  a `ScriptableObject` too. Tests and fakes of such code are written
+  against `Task`: the Test Framework accepts it as a test's return type
+  and does not accept `Awaitable`, and it has a completed instance to
+  return, `Task.CompletedTask`, where `Awaitable` has none. Unity's
+  Manual counts an allocation on every call to a `Task`-returning
+  method, so code the per-frame rule below covers makes no such call.
+  A method
+  that implements an interface member or overrides a base member
+  returns what that member declares, so a component implementing an
+  interface returns `Task` from it. Either kind awaits the other: an
+  `async Task` method may await `Awaitable.NextFrameAsync`, and an
+  `async Awaitable` method a `Task`. No method is `async void`.
+  A message method keeps
   the predefined name Unity documents for it, so core's `Async` suffix does
   not apply to it. Write an `IEnumerator` coroutine only where an API other
   than `StartCoroutine` requires one: a `[UnityTest]` method, written only

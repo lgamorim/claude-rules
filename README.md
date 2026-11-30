@@ -159,7 +159,7 @@ C# the Unity Editor compiles.
 
 | Module | What it covers |
 |--------|----------------|
-| [`unity-engine.md`][unity-engine] | C# the Unity Editor compiles, described as of the latest Unity LTS release: IL2CPP and stripping, assembly definitions, `csc.rsp` compiler settings, the C# `9.0` language floor with block-scoped namespaces, Unity-safe null checks, serialized fields, lifecycle and `Awaitable`, input read only in `Update` or an Input System callback, allocation-free per-frame code, material instances destroyed by the code that made them, EditMode/PlayMode tests through the Unity CLI and their conventions (internals through `InternalsVisibleTo`, expected logs declared, objects destroyed in teardown, comparers for float assertions, a `Slow` category), `.meta` and YAML asset hygiene. |
+| [`unity-engine.md`][unity-engine] | C# the Unity Editor compiles, described as of the latest Unity LTS release: IL2CPP and stripping, assembly definitions, `csc.rsp` compiler settings, the C# `9.0` language floor with block-scoped namespaces, Unity-safe null checks, serialized fields, lifecycle, async return types (`Awaitable` in components, `Task` in every other type), input read only in `Update` or an Input System callback, allocation-free per-frame code, material instances destroyed by the code that made them, EditMode/PlayMode tests through the Unity CLI and their conventions (internals through `InternalsVisibleTo`, expected logs declared, objects destroyed in teardown, comparers for float assertions, a `Slow` category), `.meta` and YAML asset hygiene. |
 
 #### Benchmarks
 
