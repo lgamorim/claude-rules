@@ -64,8 +64,21 @@ Conventions
   `UnityEngine.Object` whose name starts with `Find`, never a `GetComponent`
   method whose name ends in `InChildren` or `InParent`, never a `Transform`
   member that yields another `Transform` (`Find`, `GetChild`, `parent`,
-  `root`, or enumerating its children), and never a static field holding
-  an instance. The contact rule below is the one exception.
+  `root`, or enumerating its children), and never a static member: no
+  static field, property, or event holds a component, a GameObject, or
+  a delegate, directly or in a collection, and a static field whose
+  value another type can read or change — directly, or through a
+  static property or method of its type — holds only data fixed where
+  it is declared: a `const`, or a `static readonly` field nothing
+  modifies. A member that breaks either half is a singleton, a
+  registry, or an event bus under any name, whether what it shares is
+  an object or a `bool`. A private static field that holds data and
+  that only its own type's code touches breaks neither: a cached ID,
+  or a buffer or a cache that a static method works in, as long as the
+  method returns the same result whatever earlier calls left in the
+  field. A counter behind a static method that returns the next
+  number does not pass that test. The contact rule and the service
+  rule below are the only exceptions.
 - The other party of a physics contact is known only when the contact
   happens, so no field can hold it. A component resolves it to a
   component with `GetComponentInParent<T>()`, called on the collider the
@@ -82,7 +95,49 @@ Conventions
   `Collision`'s `transform` is the Rigidbody's when the collider has
   one, not the collider's — and no other lookup the rule above bans is
   used.
-- Both rules bind all code in a runtime assembly, whatever its type and
+- A boot-lifetime service is an object the maintainer has named for
+  `GameServices`, the game's one static class for such services. Only
+  an object the game creates once, before it loads any scene but its
+  first, and keeps until play ends is named for it — audio, saving,
+  scene loading. No serialized field reaches such an object from
+  another scene, since a scene file cannot save a reference into
+  another scene, and no code creates the objects a scene file holds,
+  so nothing can pass it to them. An object the maintainer has not
+  named is no boot-lifetime service, whatever its lifetime, and is
+  reached as the reference rule says. `GameServices` is in
+  `<GameName>` or, with layers, in the first layer of the list:
+  - It has one static property per service, typed as an interface that
+    assembly declares. Reading a property that is not assigned throws
+    `InvalidOperationException`.
+  - With layers, `GameServices` and those interfaces go in the first
+    layer whatever the layers' descriptions say, so that every layer
+    can reference them. For these types this rule replaces the
+    Structure rule that a new type goes in the layer whose description
+    covers it.
+  - Its `internal` static `Clear` method unassigns every property.
+    `Clear` carries `[RuntimeInitializeOnLoadMethod]` with
+    `RuntimeInitializeLoadType.SubsystemRegistration`: when domain
+    reload on entering Play mode is disabled, a static keeps its value
+    from one Play session to the next, and Unity calls a method so
+    marked each time play starts, before any `Awake`.
+  - One component assigns the properties, in its `Awake`: the one that
+    creates the services. No other code in a runtime assembly assigns
+    one, and none calls `Clear`: Unity calls it through the attribute
+    and a test through the overlay's `InternalsVisibleTo` rule.
+  - Every other component reaches a boot-lifetime service through its
+    property, whichever scene it is in and whatever created it: it
+    reads the property in `Start` and keeps the value in a field. A
+    type that is not a component never reads `GameServices`; the
+    component that creates it hands it the service.
+  - A service is added to `GameServices`, or removed from it, only on
+    the maintainer's instruction. Until the maintainer names a first
+    one, the game has no `GameServices`.
+  - A test that runs a component reading a property assigns the
+    property a fake in `[SetUp]`. A test that assigns a property, or
+    runs the component that assigns them, calls `Clear` in
+    `[TearDown]`.
+- The reference rule and the contact rule bind all code in a runtime
+  assembly, whatever its type and
   whichever message runs it: a type that is not a component is
   bound, and so are a component's `Reset` and `OnValidate`. They do not
   bind code in `<GameName>.Editor` — Editor scripts that build or modify
