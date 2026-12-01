@@ -159,7 +159,20 @@ Testing
     plain-C# logic, reads no time, and schedules none of its own code to
     run later: no `Invoke`, coroutine, or `await`. It may start an
     effect Unity itself runs over time with a duration it is handed.
-    Whatever decides what is presented or when — a threshold, a
+    It may also run such an effect itself, and is then allowed, for
+    each effect it runs, one reading of time and one comparison: it
+    keeps the duration it is handed and what remains of it in fields,
+    reduces what remains in `Update` by `Time.deltaTime`, compares it
+    against zero to stop, and passes the fraction that remains, or a
+    value mapped from it, to those Unity objects. Nothing outside the
+    type reads those fields or
+    a value derived from them, and when the effect ends the type raises
+    no event and calls nothing but those Unity objects. A member may
+    also test or negate one `bool` it is handed as a parameter, and
+    only one in the whole member, which is no comparison under this
+    rule; a `bool` the type keeps in a field is not covered. Those two
+    allowances aside, whatever decides what is presented or when — a
+    threshold, a
     condition, a timing or a delay that code counts — is a game rule in
     a plain C# class, test-first; a component that is not presentation
     code calls it and hands the view the result.
@@ -172,14 +185,43 @@ Testing
     latching a press or release as the overlay's input rule describes
     counts as holding it unchanged. A member that compares what it reads against
     anything but `null`, computes with it, or times it is not glue; that
-    part moves to a plain C# class, test-first.
+    part moves to a plain C# class, test-first. A member may test or
+    negate one `bool`, and only one in the whole member: that is
+    neither a comparison nor a computation under this rule, whether
+    the `bool` is Unity state, input the component holds — a latched
+    press or release included — or a field the member's own component
+    sets, such as a once-only latch or a toggle. The `bool` is one a
+    field, a property, or a parameter holds, or one a method that
+    takes no argument returns: what a method computes
+    from an argument the member passes it, as `CompareTag` and
+    `Equals` do, is a comparison of that argument. A member that tests
+    two is
+    combining them, whether with `&&` or `||` or in separate
+    statements, and that condition moves to the plain C# class.
+    Comparing two values the member reads or holds with each other is
+    a comparison, two `bool` values included. Branching on what the
+    plain-C# logic returns is none of these: an `if` on a `bool` it
+    returns or a `switch` on an enum it returns applies its result,
+    and does not count as the member's one `bool`.
   - A prototype — a type whose name ends in `Prototype`, written to find
     out how a mechanic plays or feels. The "components are humble"
     convention does not bind it: it may hold game rules in a component,
     untested. One is written only when the task asks for a prototype.
 - Of those four, only component glue is owed a test: each glue member
   that applies a result has that result asserted by a PlayMode test that
-  runs the component. One test class may cover several members. The
+  runs the component. A member applies no result only when all it
+  changes is fields of its own component, as an input callback or an
+  `Update` that stores what it reads does; such a member is owed no
+  test, and the member that uses those fields is the one asserted.
+  Every other glue member applies one: it changes a Unity object,
+  calls a boot-lifetime service, calls plain-C# logic that keeps or
+  changes state, or raises an event. A member that applies a result
+  and branches on a `bool` field its own component sets has each
+  branch asserted, the one that applies nothing included. Input the
+  component holds in a field — a latched press or release, a flag set
+  while an action is held — is not such a field, so the member that
+  reads it owes only the result it applies. One test class may cover
+  several members. The
   change that adds or alters such a member writes or updates the test,
   after the member — the change that keeps a prototype included, for
   the glue that remains. Asset data, presentation code, and prototypes
