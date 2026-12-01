@@ -31,6 +31,10 @@
     files as `extra` but never deletes them: it cannot tell a dropped module
     from a file the consumer added there.
 
+    Nothing else under the target's `.claude/rules/` is written, examined, or
+    reported: a consuming repo's own rule files are safe in any other folder
+    there, such as `.claude/rules/project/`.
+
     -Check needs only -Target when the stamp records the composition: the
     audit compares against the stamped set. Flags passed with it describe the
     whole set, as for a sync, and when that set differs from the stamped one

@@ -262,6 +262,12 @@ own repo from
 which uses YAML `paths:` frontmatter so the rule activates only when a matching
 file is touched.
 
+With Option B, the sync writes and audits only `core/`, `archetype/`,
+`overlays/`, and `profiles/`, plus its `.sync-source` stamp. A rule
+file of your own anywhere else under `.claude/rules/` — at its top
+level, or in a folder such as `project/` — is never overwritten, and
+`-Check` never reports it.
+
 ## Examples
 
 [`examples/application/`](examples/application/) is a tiny ASP.NET Core minimal

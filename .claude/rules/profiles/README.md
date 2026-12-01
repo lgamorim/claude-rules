@@ -175,3 +175,11 @@ epsilon, a Unity package's API floor) do **not** belong in this shared set —
 they are project-specific. Author them in the consuming repo from
 `templates/path-scoped-rule.md`, which uses YAML `paths:` frontmatter so the
 rule activates only when a matching file is touched.
+
+A sync writes and audits only the `core/`, `archetype/`, `overlays/`,
+and `profiles/` folders of the target's `.claude/rules/`, plus its
+`.sync-source` stamp. A rule file the repo adds anywhere else under
+`.claude/rules/` — at its top level, or in a folder such as
+`project/` — is never overwritten, and `-Check` never reports it. A
+`.md` file added directly inside one of the four folders is listed
+as extra by both.
