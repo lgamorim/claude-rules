@@ -124,7 +124,12 @@ changes a file under `examples/application/` or that workflow file, and
   context with none of the implementer's state beyond the handoff summary —
   reviews the branch diff against `master` before the merge, judging it
   against the imported modules and the rules in this section, which this
-  repo adds to the overlay's rule set, so a finding may cite either. The
+  repo adds to the overlay's rule set, so a finding may cite either. A
+  file under `examples/` is judged also against the modules that
+  example's own `CLAUDE.md` imports and against that example's own rule
+  files: each file in its `.claude/rules/project/` with no `paths:`
+  frontmatter, and each one there whose `paths:` globs, taken as
+  relative to the example's folder, match the file. The
   maintainer adjudicates the findings, accepted ones land as new commits on
   the branch from an implementer context — one commit per accepted finding,
   in the order the maintainer relays them, so any one can be reverted alone;

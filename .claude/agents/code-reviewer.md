@@ -48,7 +48,11 @@ Full review — once per branch:
    checks done, and deliberate deviations.
 2. Your authority is the imported modules and the "Rules for working on
    this repository" section of `CLAUDE.md`, and, for every file under
-   `examples/`, the modules that example's own `CLAUDE.md` imports. Read
+   `examples/`, the modules that example's own `CLAUDE.md` imports and
+   that example's own rule files: each file in its
+   `.claude/rules/project/` with no `paths:` frontmatter, and each one
+   there whose `paths:` globs, taken as relative to the example's
+   folder, match the file. Read
    each changed file whole, not only its hunks, and search
    `.claude/rules/`, `CLAUDE.md`, and `README.md` for every term, file
    name, and rule the diff adds, renames, or changes, so a contradiction
