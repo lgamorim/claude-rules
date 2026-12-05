@@ -32,8 +32,8 @@
     from a file the consumer added there.
 
     Nothing else under the target's `.claude/rules/` is written, examined, or
-    reported: a consuming repo's own rule files are safe in any other folder
-    there, such as `.claude/rules/project/`.
+    reported, so neither a sync nor -Check touches the rule files a consuming
+    repo keeps in `.claude/rules/project/`.
 
     -Check needs only -Target when the stamp records the composition: the
     audit compares against the stamped set. Flags passed with it describe the

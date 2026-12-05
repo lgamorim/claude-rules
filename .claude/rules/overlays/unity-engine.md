@@ -15,10 +15,9 @@ the same repo follow core unchanged.
   An API that release marks obsolete is replaced as that release's
   Scripting API directs. Where that release changes an API or behavior
   one of those modules names, the change that meets the difference
-  records it in a path-scoped rule: a Markdown file in the project's own
-  `.claude/rules/` whose YAML frontmatter holds a `paths:` list of globs
-  matching the files the replaced statement governs, or the file that
-  already holds that list when one exists. That rule replaces the
+  records it in a path-scoped rule whose `paths:` list of globs matches
+  the files the replaced statement governs, in the file where
+  `core/workflow-core.md` has a project's own rule go. That rule replaces the
   module's statement only for the difference it records. A difference
   that touches nothing those modules name owes no record.
 - IL2CPP compatibility is a requirement, not a nice-to-have.

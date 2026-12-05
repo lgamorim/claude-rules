@@ -41,7 +41,9 @@ different scope need different subsets — even within the same tech stack:
 - **`templates/`** — skeletons a consuming repo copies and fills in:
   `path-scoped-rule.md` for project-specific rules with YAML `paths:`
   frontmatter, `reviewer-subagent.md` for the reviewer agent behind the
-  agent-review overlays.
+  agent-review overlays. A consuming repo keeps the rule files it owns,
+  path-scoped or not, in its `.claude/rules/project/`, a folder
+  `tools/sync.ps1` neither writes nor audits.
 
 `tools/sync.ps1` copies a profile and its modules into a target repo, or audits
 one for drift with `-Check`. `tools/check.ps1` checks this repository itself:
@@ -98,11 +100,23 @@ changes a file under `examples/application/` or that workflow file, and
   module must either be imported by at least one profile or be documented in
   `profiles/README.md` as an opt-in overlay a consumer adds directly (as
   `persistence-efcore.md` is) — otherwise it is dead weight.
-- **Update `core/workflow-core.md`** (or the relevant workflow overlay) whenever
-  a new convention or correction is established for consuming projects, per
-  its own instruction. A convention that binds only this repository's own
-  maintenance — how its rule changes are committed, verified, and reviewed —
-  lives in this section instead.
+- **A convention or correction established for consuming projects is
+  recorded in the module it belongs to** — `core/workflow-core.md` or the
+  relevant workflow overlay for a workflow one. This repository is the
+  rule set's source, so the last two rules of `core/workflow-core.md`,
+  written for a repository that consumes the set, do not bind work in
+  this repository's own checkout outside `examples/`: there modules
+  are edited in place, and a convention that binds only this
+  repository's own maintenance — how its rule changes are committed,
+  verified, and reviewed — lives in this section, not in a
+  `.claude/rules/project/` folder at the repository root. Each project
+  under `examples/` consumes the set, and the first of those two rules
+  binds work in its folder: a convention or correction established for
+  an example is recorded in `examples/<name>/.claude/rules/project/`.
+  The second does not: the modules an example imports are this
+  checkout's own, edited in place. A copy of this repository checked
+  out as a submodule of a repository that consumes the set is not that
+  checkout: there both rules bind, and no module is edited.
 - **This repo runs `overlays/workflow-agent-review-solo.md` on itself.** Rule
   prose is this repo's production code, so changes get the same two-role flow:
   implement on a `feature/` branch and end with a handoff summary (intent,

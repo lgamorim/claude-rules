@@ -21,6 +21,12 @@ the `application-solo` profile plus the EF Core persistence overlay.
 @../../.claude/rules/overlays/persistence-efcore.md
 
 ## Project-specific notes
+- This project's own conventions are rule files in
+  `.claude/rules/project/`, where `core/workflow-core.md` has a project
+  record them and Claude Code loads them without an import:
+  `target-frameworks.md` for the whole project, and `data-access.md`
+  and `endpoints.md`, each path-scoped to the code it governs. The notes
+  below say how this project meets the imported rules.
 - Layout follows `core/architecture.md`'s repo/solution convention: source
   under `src/Contoso.Orders.Api/`, unit tests under
   `test/Contoso.Orders.Api.UnitTests/`, integration tests under
@@ -35,13 +41,8 @@ the `application-solo` profile plus the EF Core persistence overlay.
   (`InvariantGlobalization`, `GenerateDocumentationFile`). `IsPackable` stays
   false per `archetype/application.md`: the deliverable is the running app,
   not a package.
-- `TargetFrameworks` is `net10.0;net11.0`, the .NET releases in support.
-  `archetype/application.md` asks for no matrix, so this is a convention of
-  this project, which runs every test on each release. Every package keeps
-  one version across both targets, and moves to 11.x only on the
-  maintainer's instruction: as of 2026-11-20 the Npgsql EF Core provider
-  has no stable 11.x release, so EF Core stays on 10.x, whose packages run
-  on `net11.0` too. With two targets, `dotnet run` and
+- With the two targets `.claude/rules/project/target-frameworks.md`
+  sets, `dotnet run` and
   `dotnet ef` need `--framework`; `net10.0` is the one this file names, and
   either target yields the same migrations.
 - `.editorconfig` at this project's root encodes `core/coding-standards.md`'s
@@ -60,10 +61,8 @@ the `application-solo` profile plus the EF Core persistence overlay.
   `src/Contoso.Orders.Api/Properties/launchSettings.json` sets for
   `dotnet run`; a deployed host sets the `ConnectionStrings__Orders`
   environment variable.
-- All data access goes through
-  `src/Contoso.Orders.Api/Data/OrdersDbContext.cs` — no raw SQL
-  and no second `DbContext`, a convention of this project. Entity
-  configuration stays in `OnModelCreating`, as
+- Entity configuration stays in `OnModelCreating` of
+  `src/Contoso.Orders.Api/Data/OrdersDbContext.cs`, as
   `overlays/persistence-efcore.md` requires.
 - Schema changes are EF migrations under
   `src/Contoso.Orders.Api/Data/Migrations/`, as
@@ -84,11 +83,6 @@ the `application-solo` profile plus the EF Core persistence overlay.
   entity that needs mutable, parameterless-constructible state, which the
   ORM exception in `overlays/persistence-efcore.md` allows. That exception is
   the *only* sanctioned departure from core's "prefer records" guidance.
-- Endpoint conventions of this project, which no imported module states:
-  every handler accepts a `CancellationToken` and threads it through to the
-  EF Core calls (`ToListAsync`, `FirstOrDefaultAsync`, `SaveChangesAsync`);
-  endpoints are grouped with `MapGroup`; and handlers return `Results.*`
-  helpers instead of hand-rolled status codes.
 - `Program.cs` pairs `AddProblemDetails()` with `app.UseExceptionHandler()` —
   ASP.NET Core's built-in exception-handling middleware, which turns unhandled
   exceptions into RFC 9457 problem-details responses, rather than a bespoke

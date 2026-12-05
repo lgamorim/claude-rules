@@ -168,18 +168,25 @@ describe that set, or it reports the mismatch and stops. A stamp holding only
 a commit, or no stamp at all, records no composition: pass `-Check` the
 `-Profile`, `-Workflow`, and `-Add` the target was synced with.
 
-## Path-scoped domain rules
+## Project-specific rules
 
-Narrow, area-specific invariants (a parser's AST contract, a geometry kernel's
-epsilon, a Unity package's API floor) do **not** belong in this shared set —
-they are project-specific. Author them in the consuming repo from
-`templates/path-scoped-rule.md`, which uses YAML `paths:` frontmatter so the
-rule activates only when a matching file is touched.
+A consuming repo's own rules do **not** belong in this shared set: its
+own conventions, and narrow, area-specific invariants (a parser's AST
+contract, a geometry kernel's epsilon, a Unity package's API floor).
+They live in the consuming repo's `.claude/rules/project/` and are
+edited there, as `core/workflow-core.md` has an agent do. Claude Code
+discovers every `.md` file under `.claude/rules/`, in subfolders too,
+so a file there needs no import.
+
+A rule for some of the repo's files is path-scoped: author it from
+`templates/path-scoped-rule.md`, which uses YAML `paths:` frontmatter
+so the rule loads only when Claude works with a matching file — on
+Claude Code before `2.1.288`, only when the Read tool reads one. A
+rule for the whole repo has no frontmatter and loads at launch.
 
 A sync writes and audits only the `core/`, `archetype/`, `overlays/`,
 and `profiles/` folders of the target's `.claude/rules/`, plus its
 `.sync-source` stamp. A rule file the repo adds anywhere else under
-`.claude/rules/` — at its top level, or in a folder such as
-`project/` — is never overwritten, and `-Check` never reports it. A
-`.md` file added directly inside one of the four folders is listed
-as extra by both.
+`.claude/rules/` — at its top level, or in `project/` — is never
+overwritten, and `-Check` never reports it. A `.md` file added
+directly inside one of the four folders is listed as extra by both.

@@ -63,7 +63,7 @@ when its archetype states the physical layout in its place.
 | [`design-principles.md`][design-principles] | OOP/SOLID guidance: composition over inheritance, dependencies pointing inward, patterns only when they earn their keep, and an explicit YAGNI constraint. |
 | [`architecture.md`][architecture] | The default physical skeleton: source under `src/<ProjectName>/`, tests under `test/`, one solution file at the root, shared MSBuild properties in `Directory.Build.props`. A profile whose archetype states its own layout omits it. |
 | [`testing-philosophy.md`][testing-philosophy] | Mandatory red/green/refactor TDD, `Should_ExpectedOutcome_When_Scenario` naming, Arrange-Act-Assert, deterministic tests (no real I/O or clock — abstract time via `TimeProvider`). |
-| [`workflow-core.md`][workflow-core] | Minimal focused changes, imperative *why*-focused commits, feature branches merged by squash, no direct commits to the default branch. |
+| [`workflow-core.md`][workflow-core] | Minimal focused changes, imperative *why*-focused commits, feature branches merged by squash, no direct commits to the default branch, a project's own conventions recorded in its `.claude/rules/project/` and never in a shared module. |
 
 ### Archetypes
 
@@ -201,8 +201,13 @@ other project that tracks performance.
 
 ## Using the rules in your repo
 
-Claude Code loads a repository's root `CLAUDE.md` into context; the rules become
-active when that `CLAUDE.md` imports a profile.
+Claude Code loads a repository's root `CLAUDE.md` into context and
+discovers every rule file under its `.claude/rules/`. With Option A
+the modules sit outside that folder, so at launch they are active only
+through the profile the `CLAUDE.md` imports. With Option B the copied
+modules are rule files with no `paths:` frontmatter, which Claude Code
+loads at launch whether or not `CLAUDE.md` imports them; the import
+line names the profile the repo follows.
 
 **Option A — submodule** (single source of truth, zero drift). Add this repo
 under `.claude/rules-src/`, then in your root `CLAUDE.md`:
@@ -255,18 +260,26 @@ compiles is gated by `csc.rsp` and analyzers instead — see
 
 ### Project-specific rules
 
-Narrow invariants that apply to one area of one repo (a parser's AST contract, a
-geometry kernel's epsilon) don't belong in the shared set. Author them in your
-own repo from
-[`templates/path-scoped-rule.md`](.claude/rules/templates/path-scoped-rule.md),
-which uses YAML `paths:` frontmatter so the rule activates only when a matching
-file is touched.
+Rules that belong to one repo don't belong in the shared set: its own
+conventions, and narrow invariants that apply to one area of it (a
+parser's AST contract, a geometry kernel's epsilon). They live in your
+repo's `.claude/rules/project/` and are edited there:
+[`core/workflow-core.md`][workflow-core] has an agent record a new
+convention in that folder and never in a shared module.
+
+Claude Code discovers every `.md` file under `.claude/rules/`, in
+subfolders too, so a rule file in `project/` needs no import. One
+without `paths:` frontmatter loads at launch. One with it loads only
+when Claude works with a matching file — on Claude Code before
+`2.1.288`, only when the Read tool reads one; start it from
+[`templates/path-scoped-rule.md`](.claude/rules/templates/path-scoped-rule.md).
 
 With Option B, the sync writes and audits only `core/`, `archetype/`,
 `overlays/`, and `profiles/`, plus its `.sync-source` stamp. A rule
 file of your own anywhere else under `.claude/rules/` — at its top
-level, or in a folder such as `project/` — is never overwritten, and
-`-Check` never reports it.
+level, or in `project/` — is never overwritten, and `-Check` never
+reports it. A module in one of those four folders is a copy: change it
+in this repository and sync again, never in place.
 
 ## Examples
 

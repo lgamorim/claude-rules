@@ -10,6 +10,9 @@ reference deployment of the **`library-team`** profile.
   from `../../.claude/rules/` and adds project-specific notes. The profile
   brings `archetype/library.md`, `overlays/workflow-team.md`, and
   `overlays/benchmarks.md` on top of the five core modules.
+- **`.claude/rules/project/argument-checks.md`** — this project's own
+  rule, kept where `core/workflow-core.md` has a project record one, with
+  `paths:` frontmatter for `src/Contoso.Csv/`.
 - **`src/Contoso.Csv/`** — follows `archetype/library.md`: the public API is
   two types, each member documented, since the docs ship in the package.
   `Contoso.Csv.csproj` turns a missing doc comment into a build error and

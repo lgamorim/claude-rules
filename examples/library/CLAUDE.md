@@ -52,9 +52,10 @@ this repo on a reusable package. It is the reference deployment of the
 - The benchmark project also sets `GenerateDocumentationFile`: BenchmarkDotNet
   needs its benchmark class `public`, and `core/coding-standards.md`
   exempts only test projects from documenting public types.
-- `ReadAsync` checks its arguments before it returns, and only the
-  enumeration is deferred: a project convention, so a bad argument fails at
-  the call, not at the first `MoveNextAsync`.
+- This project's own convention is a rule file in
+  `.claude/rules/project/`, where `core/workflow-core.md` has a project
+  record one and Claude Code loads it without an import:
+  `argument-checks.md`, path-scoped to `src/Contoso.Csv/`.
 - `OneCharacterReader` in the test project returns one character per read,
   so the tests reach every buffer boundary without depending on the
   reader's internal buffer size, which `archetype/library.md` keeps behind

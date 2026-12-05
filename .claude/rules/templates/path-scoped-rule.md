@@ -6,10 +6,11 @@ paths:
 # <Area> rules
 
 <!--
-Copy this into a CONSUMING repo's own `.claude/rules/` — path-scoped rules are
-project-specific and do NOT belong in the shared set. Claude Code activates the
-file only when a touched path matches a `paths:` glob, so it's the right home
-for narrow, binding domain invariants that would be noise everywhere else.
+Copy this into a CONSUMING repo's `.claude/rules/project/` — path-scoped
+rules are project-specific and do NOT belong in the shared set. Claude Code
+activates the file only when a touched path matches a `paths:` glob, so it's
+the right home for narrow, binding domain invariants that would be noise
+everywhere else.
 -->
 
 - State the invariants that must hold in this area (constants defined once,

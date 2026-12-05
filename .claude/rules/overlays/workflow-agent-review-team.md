@@ -25,8 +25,10 @@ Roles — never the same context:
 - **Reviewer** — reads the diff fresh, with none of the implementer's working
   context — the PR description, and in a follow-up review the thread replies,
   are the only implementer-authored inputs it receives. It checks the change
-  against the rules this repo already imports, plus any path-scoped rules
-  matching the touched files, and leaves inline comments plus a summary
+  against the rules this repo already imports, plus the repo's own rule
+  files — each file in `.claude/rules/project/` with no `paths:`
+  frontmatter, and any path-scoped rules matching the touched files —
+  and leaves inline comments plus a summary
   comment naming the commit it reviewed. It never pushes, never merges, and
   never resolves its own comments.
 
@@ -37,8 +39,9 @@ Review rounds:
   further review is a follow-up review. It covers only the commits pushed
   since the commit the previous review named (e.g.
   `git diff <reviewed-sha>..feature/x`). It answers exactly two questions —
-  is each accepted finding resolved, and do the changed lines violate an
-  imported rule — and does not reopen content outside that range.
+  is each accepted finding resolved, and do the changed lines violate a
+  rule within the reviewer's authority — and does not reopen content
+  outside that range.
 - The follow-up reviewer's inputs are the implementer's replies on the
   accepted findings' comment threads, the reviewed commit's SHA, and the
   list of accepted findings. The SHA and the list come from the maintainer's
@@ -55,7 +58,8 @@ Boundaries:
   surface to the maintainer, they are not auto-resolved between agents, and no
   agent merges its own or the other's work.
 - The reviewer's authority is the repo's rule set — the imported modules plus
-  any path-scoped rules matching the touched files: each finding cites the
+  the repo's own rule files, as the Reviewer role above names them: each
+  finding cites the
   specific rule it violates. The reviewer does not invent conventions in the
   review, and "not how I would have written it" is not a finding unless a rule
   says so.
