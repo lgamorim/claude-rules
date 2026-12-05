@@ -19,7 +19,7 @@ reference deployment of the **`library-team`** profile.
   carries the package's semantic `Version`.
 - **`Directory.Build.props`** — follows `core/architecture.md` by
   centralizing shared MSBuild settings, and `archetype/library.md` by
-  targeting every supported .NET release (`net10.0;net11.0`).
+  listing exactly the TFMs the package claims (`net10.0;net11.0`).
 - **`test/Contoso.Csv.UnitTests/`** — follows `core/testing-philosophy.md`:
   `Should_ExpectedOutcome_When_Scenario` names and edge cases for empty
   input, each line break, quoting, malformed text, null and invalid
@@ -34,8 +34,8 @@ reference deployment of the **`library-team`** profile.
   overlay requires instead of CI numbers.
 - **`../../.github/workflows/example-library.yml`** — follows
   `archetype/library.md`: CI runs the tests on every operating system the
-  package claims (Linux, Windows, macOS) and on both target frameworks,
-  and runs `dotnet pack` from day one.
+  package claims (Linux, Windows, macOS), against the build for each
+  claimed TFM, and runs `dotnet pack` from day one.
 
 ## Try it
 

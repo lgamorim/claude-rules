@@ -15,8 +15,9 @@ permissions:
 
 jobs:
   example-library:
-    # archetype/library.md: CI runs the TFM matrix on every OS the package
-    # claims to support.
+    # archetype/library.md: CI runs the tests on every OS the package
+    # claims, which this list states, against the build for each claimed
+    # TFM: `dotnet test` runs the net10.0 and the net11.0 build.
     strategy:
       fail-fast: false
       matrix:

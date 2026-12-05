@@ -73,9 +73,9 @@ projects.
 
 | Module | What it covers |
 |--------|----------------|
-| [`library.md`][library] | Shipped packages: `dotnet pack` in CI from day one, multi-TFM matrix, public API as a semver contract, `.UnitTests`/`.IntegrationTests` split. |
+| [`library.md`][library] | Shipped packages: `dotnet pack` in CI from day one, the TFMs and operating systems the package claims changed only on the maintainer's instruction, each claimed TFM's build tested on every claimed OS (on the ones the maintainer names, for a .NET Framework or OS-specific TFM), a maintainer-named test TFM for a `netstandard` build, a question to the maintainer when a tool reports a claimed or test TFM out of support or unsupported, `Microsoft.Bcl.TimeProvider` for a `netstandard2.0` or `netstandard2.1` build, public API as a semver contract, `.UnitTests`/`.IntegrationTests` split. |
 | [`application.md`][application] | Single deployables: `.UnitTests`, no packing, config from `appsettings`/environment, relaxed docs at the app boundary. |
-| [`unity-package.md`][unity-package] | Unity packages: UPM layout, engine-agnostic core, a managed oracle for any Burst backend, golden-corpus pipeline tests. |
+| [`unity-package.md`][unity-package] | Unity packages: UPM layout, an engine-agnostic core in `src/` libraries that each claim `netstandard2.1`, compile at a maintainer-named C# version, and take time as a parameter instead of `TimeProvider`, a managed oracle for any Burst backend, golden-corpus pipeline tests. |
 | [`unity-game.md`][unity-game] | Games shipped as a Unity player: replaces `core/architecture.md` with the `Assets/` layout and assembly names, one runtime assembly or the layers the root `CLAUDE.md` lists with one-way references between them, humble components over plain-C# game rules, ScriptableObject data never written at runtime, no `Resources` folder, no `Find`/singleton lookups, boot-lifetime services reached through one static `GameServices` class, a physics contact resolved with `GetComponentInParent` on the collider it reports, test-first for game rules but not for asset data, presentation code, component glue, or a type named `…Prototype`, a player build per shipped platform in CI. |
 
 ### Overlays
@@ -301,7 +301,7 @@ engine: the example's integration tests start Postgres with Testcontainers.
 
 [`examples/library/`](examples/library/) is a small RFC 4180 CSV reader,
 `Contoso.Csv`, demonstrating the `library-team` profile: a documented public
-API, the full target-framework matrix, `dotnet pack`, and benchmarks. Its
+API, two claimed target frameworks, `dotnet pack`, and benchmarks. Its
 [`README.md`](examples/library/README.md) is the guided tour.
 
 ```sh

@@ -31,11 +31,16 @@ this repo on a reusable package. It is the reference deployment of the
 - There is no `.IntegrationTests` project: the reader takes a `TextReader`
   and reaches no real dependency, and `archetype/library.md` adds that
   project only for one.
-- `Directory.Build.props` sets `TargetFrameworks` to `net10.0;net11.0`, the
-  .NET releases in support when this example was written, as
-  `archetype/library.md`'s full TFM matrix requires; the test project
-  inherits both, so every test runs on each. The benchmark project
-  overrides it with `net10.0` alone: a baseline is measured on one runtime.
+- `Directory.Build.props` sets `TargetFrameworks` to `net10.0;net11.0`,
+  the two TFMs this package claims (`archetype/library.md`). Both stay
+  until the maintainer says to add or remove one, whatever becomes of
+  Microsoft's support for either release. The test project inherits
+  both, so each claimed TFM's build is tested on its own runtime. The
+  benchmark project overrides it with `net10.0` alone: a baseline is
+  measured on one runtime.
+- The package claims Linux, Windows, and macOS: the `os` list of
+  `.github/workflows/example-library.yml`, changed like the TFMs on the
+  maintainer's instruction alone.
 - `IsPackable` is false in `Directory.Build.props` and true only in
   `Contoso.Csv.csproj`, so `dotnet pack` on the solution produces the one
   package and never a test or benchmark package.
