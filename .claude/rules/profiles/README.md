@@ -172,6 +172,26 @@ add this repo under `.claude/rules-src/`, then in your root `CLAUDE.md`:
 
     @.claude/rules-src/.claude/rules/profiles/application-solo.md
 
+At launch only the imported modules load. Once Claude reads files
+inside the submodule, Claude Code also loads the submodule's own root
+`CLAUDE.md` and every module under its `.claude/rules/`, imported or
+not, and a read in one of its examples loads that example's `CLAUDE.md`
+and those of its rule files that have no `paths:` frontmatter or match
+the file read. Commit a `.claude/settings.json` that keeps the
+submodule's `CLAUDE.md` and its examples out:
+
+    {
+      "claudeMdExcludes": [
+        "**/.claude/rules-src/CLAUDE.md",
+        "**/.claude/rules-src/examples/**"
+      ]
+    }
+
+A pattern for the modules' folders would drop the imported ones too:
+Claude Code applies `claudeMdExcludes` to imported files, and both
+kinds share folders. A repo that must never load an unimported module
+uses Option B.
+
 Option B — copy (self-contained): run `tools/sync.ps1 -Target <repo> -Profile
 application-solo` to copy the profile and every module it imports into the
 target's `.claude/rules/`, then import the profile from your `CLAUDE.md`.

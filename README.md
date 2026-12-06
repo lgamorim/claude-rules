@@ -207,10 +207,16 @@ other project that tracks performance.
 Claude Code loads a repository's root `CLAUDE.md` into context and
 discovers every rule file under its `.claude/rules/`. With Option A
 the modules sit outside that folder, so at launch they are active only
-through the profile the `CLAUDE.md` imports. With Option B the copied
-modules are rule files with no `paths:` frontmatter, which Claude Code
-loads at launch whether or not `CLAUDE.md` imports them; the import
-line names the profile the repo follows.
+through the profile the `CLAUDE.md` imports. Once Claude reads files
+inside the submodule, as an agent does to check what a module says,
+Claude Code also loads the submodule's own root `CLAUDE.md` and every
+module under its `.claude/rules/`, imported or not, and a read in one
+of its examples loads that example's `CLAUDE.md` and those of its rule
+files that have no `paths:` frontmatter or match the file read. With
+Option B the copied modules are rule files with no `paths:`
+frontmatter, which Claude Code loads at launch whether or not
+`CLAUDE.md` imports them; the import line names the profile the repo
+follows.
 
 **Option A — submodule** (single source of truth, zero drift). Add this repo
 under `.claude/rules-src/`, then in your root `CLAUDE.md`:
@@ -219,6 +225,23 @@ under `.claude/rules-src/`, then in your root `CLAUDE.md`:
 ## Conventions
 @.claude/rules-src/.claude/rules/profiles/application-solo.md
 ```
+
+Commit a `.claude/settings.json` that keeps the submodule's own
+`CLAUDE.md` and its examples out:
+
+```json
+{
+  "claudeMdExcludes": [
+    "**/.claude/rules-src/CLAUDE.md",
+    "**/.claude/rules-src/examples/**"
+  ]
+}
+```
+
+A pattern for the modules' folders would drop the imported ones too:
+Claude Code applies `claudeMdExcludes` to imported files, and both
+kinds share folders. A repo that must never load an unimported module
+uses Option B.
 
 **Option B — copy** (self-contained). Copy the profile and every module it
 imports into your repo, then import the profile from your `CLAUDE.md`:
