@@ -122,11 +122,13 @@ the same repo follow core unchanged.
   A message method keeps
   the predefined name Unity documents for it, so core's `Async` suffix does
   not apply to it. Write an `IEnumerator` coroutine only where an API other
-  than `StartCoroutine` requires one: a `[UnityTest]` method, written only
-  when the test yields a `UnityEngine.TestTools` instruction —
-  `EnterPlayMode`, `ExitPlayMode`, `RecompileScripts`, `WaitForDomainReload`,
-  or a custom `IEditModeTestYieldInstruction`; every other test that spans
-  frames or waits for time is `[Test] async Task`, awaiting
+  than `StartCoroutine` requires one: a `[UnityTest]`, `[UnitySetUp]`,
+  or `[UnityTearDown]` method, written only when the method yields a
+  `UnityEngine.TestTools` instruction — `EnterPlayMode`,
+  `ExitPlayMode`, `RecompileScripts`, `WaitForDomainReload`, or a
+  custom `IEditModeTestYieldInstruction`.
+  Every other test that spans frames or waits for time is
+  `[Test] async Task`, awaiting
   `Awaitable.NextFrameAsync` or `Awaitable.WaitForSecondsAsync` instead of
   yielding. Never await one `Awaitable` instance twice — Unity pools them.
   Work owned by a component is cancelled with `destroyCancellationToken`,
@@ -199,7 +201,21 @@ the same repo follow core unchanged.
   a change triggers passes `-testCategory "!Slow"` and a scheduled job
   passes `-testCategory "Slow"`.
 - `[SetUp]` and `[TearDown]` methods that wait for frames or time are
-  `async Task`, as tests are; the Test Framework awaits them.
+  `async Task`, as tests are; the Test Framework awaits them. Setup or
+  teardown that yields one of the instructions the async rule above
+  names is instead an `IEnumerator` method carrying `[UnitySetUp]` or
+  `[UnityTearDown]`. No method carries `[UnityOneTimeSetUp]` or
+  `[UnityOneTimeTearDown]`: in Test Framework `1.6.0`, the release the
+  LTS bundles, neither performs an instruction it yields.
+- A test that yields `EnterPlayMode`, or whose `[UnitySetUp]` does, has
+  a `[UnityTearDown]` that yields `ExitPlayMode` while
+  `EditorApplication.isPlaying` is `true`: a failing assertion skips the
+  rest of the test's body, so an exit there is not enough. The body may
+  also yield `ExitPlayMode` wherever it leaves Play mode — at its end,
+  or before it checks state after leaving; the teardown then finds the
+  Editor out of Play mode and yields nothing. `ExitPlayMode` throws
+  when the Editor is not in Play mode, and the next `EnterPlayMode`
+  throws when it still is.
 - Keep the default Force Text asset serialization and Visible Meta Files
   modes. Commit every asset together with its `.meta` file, which holds the
   ID references resolve through, and move or rename assets inside the Editor.
