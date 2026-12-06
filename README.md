@@ -155,11 +155,13 @@ parts react to each other through events.
 #### Unity engine
 
 The Unity profiles include `unity-engine.md`; add it to any other project with
-C# the Unity Editor compiles.
+C# the Unity Editor compiles. Add `unity-addressables.md` to a Unity
+project that depends on the Addressables package.
 
 | Module | What it covers |
 |--------|----------------|
 | [`unity-engine.md`][unity-engine] | C# the Unity Editor compiles, described as of the latest Unity LTS release: IL2CPP and stripping, assembly definitions, `csc.rsp` compiler settings, the C# `9.0` language floor with block-scoped namespaces, Unity-safe null checks, serialized fields, lifecycle, async return types (`Awaitable` in components, `Task` in every other type), input read only in `Update` or an Input System callback, allocation-free per-frame code, material instances destroyed by the code that made them, EditMode/PlayMode tests through the Unity CLI and their conventions (internals through `InternalsVisibleTo`, expected logs declared, objects destroyed in teardown, comparers for float assertions, a `Slow` category), `.meta` and YAML asset hygiene. |
+| [`unity-addressables.md`][unity-addressables] | Loading and releasing through Addressables, described as of the release the latest Unity LTS lists: only components call it, scenes load additively and activate on load, prefabs are loaded and copied with `Object.Instantiate` instead of `InstantiateAsync`, `AssetReference` used only as a key, every handle kept and released once by the component that made the load, failed loads included, waits through `await handle.Task`. |
 
 #### Benchmarks
 
@@ -197,6 +199,7 @@ other project that tracks performance.
 [event-sourcing]: .claude/rules/overlays/design-event-sourcing.md
 [event-driven]: .claude/rules/overlays/design-event-driven.md
 [unity-engine]: .claude/rules/overlays/unity-engine.md
+[unity-addressables]: .claude/rules/overlays/unity-addressables.md
 [benchmarks]: .claude/rules/overlays/benchmarks.md
 
 ## Using the rules in your repo

@@ -98,6 +98,13 @@ table like this one:
     | Ordering | `src/Ordering.*/**`, `test/Ordering.*/**` | `architecture-clean.md` |
     | Catalog | `src/Catalog/**`, `test/Catalog.*/**` | `architecture-vertical-slice.md` |
 
+Add `overlays/unity-addressables.md` when a project with Unity code
+depends on `com.unity.addressables`: a game's `Packages/manifest.json`
+lists it, or a Unity package declares it as a dependency. It has
+components load assets and scenes through `Addressables` and release
+every handle they keep, failed ones included. It composes with
+`overlays/unity-engine.md` and with either Unity archetype.
+
 Add an agent-review overlay to a project that runs a separate implement agent
 and review agent over each change — pick the variant matching the workflow
 posture: `overlays/workflow-agent-review-team.md` has the reviewer read the PR

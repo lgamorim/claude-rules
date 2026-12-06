@@ -31,7 +31,8 @@ different scope need different subsets — even within the same tech stack:
   `workflow-agent-review-solo.md` / `workflow-agent-review-team.md` (mutually
   exclusive opt-ins matched to the workflow posture), `persistence-efcore.md`,
   `persistence-dapper.md`, `benchmarks.md`, `frontend-mvc.md`,
-  `frontend-blazor.md`, `unity-engine.md`, `architecture-clean.md`,
+  `frontend-blazor.md`, `unity-engine.md`, `unity-addressables.md`,
+  `architecture-clean.md`,
   `architecture-vertical-slice.md`, `architecture-areas.md`,
   `architecture-modular-monolith.md`, `architecture-microservices.md`,
   `design-event-driven.md`, `design-domain-model.md`, `design-cqrs.md`,
@@ -87,9 +88,12 @@ changes a file under `examples/application/` or that workflow file, and
   writes them, and, for a claim about a package or an analyzer — the
   Test Framework, Microsoft.Unity.Analyzers — the release of it that was
   checked. When Unity ships a newer LTS, the next change to a Unity
-  module — `overlays/unity-engine.md`, `archetype/unity-game.md`,
-  `archetype/unity-package.md` — is a dedicated branch that re-verifies
-  all three against it and updates the release the overlay names.
+  module — `overlays/unity-engine.md`, `overlays/unity-addressables.md`,
+  `archetype/unity-game.md`, `archetype/unity-package.md` — is a
+  dedicated branch that re-verifies all four against it and updates the
+  release the engine overlay names, and the Addressables release
+  `overlays/unity-addressables.md` names to the one the new LTS's Manual
+  lists as released for its editor.
 - **Don't add speculative profiles.** Profiles map to durable archetypes, not to
   lifecycle phases or every archetype×posture combination. There is deliberately
   no `scaffold`, `library-solo`, or `application-team` profile; posture is one
