@@ -235,8 +235,16 @@ repo carries or should carry:
 ./tools/sync.ps1 -Target C:\path\to\your-repo -Check
 ```
 
+A sync, unlike `-Check`, deletes a module the set no longer holds, which Claude
+Code would otherwise still load, when your repo's git tracks it with no
+uncommitted change and does not mark it skip-worktree or assume-unchanged; it
+keeps any other such module and exits non-zero.
+
 Need a different posture or an extra overlay? Recompose while copying — `-Workflow
-solo|team` swaps the posture, `-Add <overlay>` appends an opt-in one. A recomposed
+solo|team` swaps the posture, `-Add <overlay>` appends an opt-in one. The flags
+describe the whole set, so a later sync passes every overlay the stamp records
+to `-Add` again: one it leaves out is no longer in the set, and the sync
+deletes it as described above. A recomposed
 set matches no profile, so the modules are copied without a profile manifest and
 the `@import` lines to paste are printed for you:
 
@@ -277,8 +285,8 @@ when Claude works with a matching file — on Claude Code before
 With Option B, the sync writes and audits only `core/`, `archetype/`,
 `overlays/`, and `profiles/`, plus its `.sync-source` stamp. A rule
 file of your own anywhere else under `.claude/rules/` — at its top
-level, or in `project/` — is never overwritten, and `-Check` never
-reports it. A module in one of those four folders is a copy: change it
+level, or in `project/` — is never overwritten or deleted, and `-Check`
+never reports it. A module in one of those four folders is a copy: change it
 in this repository and sync again, never in place.
 
 ## Examples

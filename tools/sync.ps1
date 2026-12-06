@@ -27,9 +27,17 @@
     `.claude/rules/core`, `archetype`, `overlays`, or `profiles` that is not
     in the set — a module renamed or dropped since the last sync. It prints
     the source commit and the stamped one, and lists the commits between them
-    that touched a file in the set or an EXTRA file. A sync lists the same
-    files as `extra` but never deletes them: it cannot tell a dropped module
-    from a file the consumer added there.
+    that touched a file in the set or an EXTRA file.
+
+    A sync deletes each of those files, since Claude Code loads it as a rule
+    whether or not the target's CLAUDE.md imports it: the four folders belong
+    to the sync, and a consumer's own rules go in `.claude/rules/project/`.
+    It deletes a file only when the target's git tracks it and it has no
+    staged or unstaged change, so git can give it back. A file marked
+    skip-worktree or assume-unchanged, whose changes `git status` does not
+    report, is never deleted, and neither is an unmerged one. It keeps every
+    file it does not delete, lists it as `kept`, and exits 1 once the rest
+    of the sync is done.
 
     Nothing else under the target's `.claude/rules/` is written, examined, or
     reported, so neither a sync nor -Check touches the rule files a consuming
@@ -86,6 +94,14 @@ function Invoke-SourceGit {
     $ErrorActionPreference = 'Continue'
     $output = & git -C $sourceRoot @args 2>$null
     if ($LASTEXITCODE -eq 0) { $output }
+}
+
+# The same for the target's git, which Invoke-SourceGit never reads. An empty
+# result cannot tell a failure from no output, so callers that need to tell
+# them apart check $LASTEXITCODE instead.
+function Invoke-TargetGit {
+    $ErrorActionPreference = 'Continue'
+    & git -C $Target @args 2>$null
 }
 
 # The composition as the flags that rebuild it, e.g.
@@ -341,11 +357,34 @@ if ($Check) {
     return
 }
 
-# Warn rather than delete: the sync cannot tell a module dropped from the set
-# from a file the consumer added there, nor see uncommitted edits to it.
-if ($extras.Count -gt 0) {
-    foreach ($relative in $extras) { Write-Output "extra    $relative" }
-    Write-Output "These files are not in '$label'; repoint any import of one in the target's CLAUDE.md, then delete them."
+# A sync owns these four folders, so a file there outside the set is one a
+# past sync left behind, and Claude Code would still load it as a rule. It is
+# deleted only when the target's git can give it back: tracked, with no
+# staged or unstaged change. Any other is kept and fails the sync.
+# `git status` does not report a change to a file marked skip-worktree or
+# assume-unchanged, so `git ls-files -v` must tag the file `H`: tracked, and
+# none of those two or unmerged (`S`, a lowercase tag, `M`).
+$kept = @()
+foreach ($relative in $extras) {
+    $gitPath = '.claude/rules/' + $relative.Replace('\', '/')
+    $entry = @(Invoke-TargetGit ls-files -v '--' $gitPath)[0]
+    $tracked = $LASTEXITCODE -eq 0 -and $entry
+    $changes = Invoke-TargetGit status --porcelain '--' $gitPath
+    $why = if (-not $tracked) { 'not tracked by git' }
+           elseif ($entry -clike 'M *') { 'is unmerged' }
+           elseif ($entry -cnotlike 'H *') { 'is skip-worktree or assume-unchanged' }
+           elseif ($LASTEXITCODE -ne 0 -or $changes) { 'has uncommitted changes' }
+    if (-not $why) {
+        Remove-Item -LiteralPath (Join-Path $Target (Join-Path '.claude\rules' $relative))
+        Write-Output "removed  $relative"
+    }
+    else {
+        Write-Output "kept     $relative ($why)"
+        $kept += $relative
+    }
+}
+if ($extras.Count -gt $kept.Count) {
+    Write-Output "Removed files are not in '$label'; repoint any import of one in the target's CLAUDE.md."
 }
 
 if ($sourceSha) {
@@ -373,4 +412,10 @@ if ($composed) {
         $rel = $src.Substring($rulesRoot.Length).TrimStart('\', '/').Replace('\', '/')
         Write-Output "@.claude/rules/$rel"
     }
+}
+
+if ($kept.Count -gt 0) {
+    Write-Output ''
+    Write-Output "Kept files are not in '$label', and Claude Code still loads them as rules. Move a rule of the target's own to .claude/rules/project/; delete any other."
+    exit 1
 }

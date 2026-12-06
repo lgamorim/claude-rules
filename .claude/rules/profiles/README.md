@@ -135,14 +135,28 @@ one line yourself in your repo's `CLAUDE.md`. For example, a solo library:
     @.../archetype/library.md
     @.../overlays/benchmarks.md
 
-Switch postures later by swapping that single `workflow-solo.md` ⇄
-`workflow-team.md` line — plus the matching agent-review overlay variant, if
-the set includes one; nothing else changes.
+Under Option A (submodule, below), switch postures later by swapping that
+single `workflow-solo.md` ⇄ `workflow-team.md` line — plus the matching
+agent-review overlay variant, if the set includes one; nothing else changes.
 
 `tools/sync.ps1 -Workflow solo|team` copies exactly that set for you, and prints
 the `@import` lines to paste. Because the result no longer matches any profile,
 it ships the modules **without** a profile manifest — so import the modules
 directly, not a profile.
+
+Under Option B (copy) the import lines select nothing: Claude Code loads
+every copied module at launch whether or not `CLAUDE.md` imports it, so
+the files on disk are the set, and swapping a line changes nothing.
+Switch postures there by syncing again with `-Workflow`. A sync's flags
+describe the whole set, so pass `-Add` with every overlay the stamp
+records, with the matching agent-review variant in place of the old one
+if the set includes one; an overlay left out is not in the new set. The
+sync deletes each file the new set does not hold — the old overlays and
+any profile manifest — when the target's git tracks it unchanged and
+does not mark it skip-worktree or assume-unchanged.
+Then point the imports in `CLAUDE.md` at the new set: paste the
+`@import` lines the sync prints, or, when it prints none because the new
+set is a profile, import that profile.
 
 ## Adopting a profile
 
@@ -154,6 +168,8 @@ add this repo under `.claude/rules-src/`, then in your root `CLAUDE.md`:
 Option B — copy (self-contained): run `tools/sync.ps1 -Target <repo> -Profile
 application-solo` to copy the profile and every module it imports into the
 target's `.claude/rules/`, then import the profile from your `CLAUDE.md`.
+Claude Code loads the copied modules whether or not `CLAUDE.md` imports
+them; the import line names the profile the repo follows.
 The sync stamps the source commit and the set's composition — profile, posture,
 added overlays — into `.claude/rules/.sync-source`; commit it with the copied
 files. Re-run with `-Check` to report drift, files the set no longer contains,
@@ -188,5 +204,9 @@ A sync writes and audits only the `core/`, `archetype/`, `overlays/`,
 and `profiles/` folders of the target's `.claude/rules/`, plus its
 `.sync-source` stamp. A rule file the repo adds anywhere else under
 `.claude/rules/` — at its top level, or in `project/` — is never
-overwritten, and `-Check` never reports it. A `.md` file added
-directly inside one of the four folders is listed as extra by both.
+overwritten or deleted, and `-Check` never reports it. A `.md` file
+directly inside one of the four folders that the set does not hold is
+listed as extra by `-Check`. A sync deletes it when the target's git
+tracks it with no staged or unstaged change and does not mark it
+skip-worktree or assume-unchanged, and otherwise keeps it and exits
+non-zero.
