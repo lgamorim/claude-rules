@@ -11,7 +11,7 @@ assemblies and those whose only included platform is Editor. Only the
 rules under Testing bind the test assemblies. The rules cover loading
 and releasing assets and scenes.
 
-- This module describes Addressables `2.10.3`, the release the Unity
+- This module describes Addressables `4.2.0`, the release the Unity
   Manual of the LTS release `overlays/unity-engine.md` names lists as
   released for that editor. No earlier release is supported. A project
   that depends on a newer release keeps to this module. Where that
@@ -36,7 +36,7 @@ Loading
   and passing the result to `Object.Instantiate`. Each copy is
   destroyed with `Object.Destroy`, and the prefab's handle is released
   after the call that destroys its last copy. The documentation of
-  `2.10.3` does not say what `Object.Destroy` does to an instance
+  `4.2.0` does not say what `Object.Destroy` does to an instance
   `InstantiateAsync` made, which is why that member is not called.
 - An `AssetReference` is held only in a serialized field. Code passes
   its `RuntimeKey` — which the package documents as the key used to
@@ -78,8 +78,12 @@ Releasing
   `overlays/unity-engine.md` gives it — `Awaitable` or `Awaitable<T>`,
   or what an interface or base member the method implements or
   overrides declares — and never through the handle's `Completed`
-  event. The documentation of `2.10.3` lists no `GetAwaiter` on
-  `AsyncOperationHandle` and documents waiting through `Task`.
+  event. It never awaits the handle itself and never calls the
+  handle's `ToAwaitable`. The documentation of `4.2.0` has both throw
+  when the load fails, an exception that holds a second reference to
+  release, and has `ToAwaitable` release the handle when the token it
+  is given is cancelled. `Task` does neither, which leaves the status
+  to read and the one release to the rules above.
 
 Testing
 - A test that calls an `Addressables` load method itself keeps each

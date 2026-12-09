@@ -34,10 +34,10 @@ core rules plus `archetype/library.md` for the engine-agnostic projects and
   other type to make one compile.
 - A `src/` library never uses `TimeProvider`. Its `netstandard2.1`
   build would take the type from the `Microsoft.Bcl.TimeProvider`
-  package, whose assembly, and the one that assembly depends on, would
-  then have to ship in the UPM package. Logic that depends on time —
-  elapsed or absolute — takes it as a parameter, as
-  `overlays/unity-engine.md` requires of the code the Editor compiles.
+  package, whose assembly would then have to ship in the UPM package.
+  Logic that depends on time — elapsed or absolute — takes it as a
+  parameter, as `overlays/unity-engine.md` requires of the code the
+  Editor compiles.
   For `src/` libraries this replaces core's rule to abstract time
   behind `TimeProvider`, and leaves the `Microsoft.Bcl.TimeProvider`
   rule of `archetype/library.md` nothing to bind.

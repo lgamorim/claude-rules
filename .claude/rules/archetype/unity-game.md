@@ -77,8 +77,11 @@ Conventions
   or a buffer or a cache that a static method works in, as long as the
   method returns the same result whatever earlier calls left in the
   field. A counter behind a static method that returns the next
-  number does not pass that test. The contact rule and the service
-  rule below are the only exceptions.
+  number does not pass that test. Where the overlay's analyzer reports
+  a `static readonly` field or a get-only auto-property that nothing
+  modifies, or a private static field that passes that test, the
+  member carries `[NoAutoStaticsCleanup]`. The contact rule and the
+  service rule below are the only exceptions.
 - The other party of a physics contact is known only when the contact
   happens, so no field can hold it. A component resolves it to a
   component with `GetComponentInParent<T>()`, called on the collider the
@@ -119,7 +122,10 @@ Conventions
     `RuntimeInitializeLoadType.SubsystemRegistration`: when domain
     reload on entering Play mode is disabled, a static keeps its value
     from one Play session to the next, and Unity calls a method so
-    marked each time play starts, before any `Awake`.
+    marked each time play starts, before any `Awake`. `GameServices`
+    resets itself this way, so under the overlay's static-member rule
+    the class carries `[NoAutoStaticsCleanup]` and its members carry
+    neither attribute.
   - One component assigns the properties, in its `Awake`: the one that
     creates the services. No other code in a runtime assembly assigns
     one, and none calls `Clear`: Unity calls it through the attribute
