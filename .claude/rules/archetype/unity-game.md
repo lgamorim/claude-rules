@@ -170,16 +170,20 @@ Testing
   - Asset data — scene layout, art, animation curves, material values,
     ScriptableObject tuning numbers.
   - Presentation code — a type whose members do nothing but show or play
-    what they are handed: each takes the values to present as parameters
-    and passes them, or a value mapped from them, to Unity objects the
-    type holds — a material, a UI element, an animator, a VFX, an audio
-    source. Such a type compares nothing except against `null`, calls no
+    what they are handed: each takes the values to present as
+    parameters, or reads them from a ScriptableObject asset assigned to
+    one of the type's serialized fields, and passes them, or a value
+    mapped from them, to Unity objects the type holds — a material, a
+    UI element, an animator, a VFX, an audio source. Such a type
+    compares nothing except against `null`, calls no
     plain-C# logic, reads no time, and schedules none of its own code to
-    run later: no `Invoke`, coroutine, or `await`. It may start an
+    run later: no `Invoke`, coroutine, or `await`. The rule after this
+    list names four things that are no comparison. It may start an
     effect Unity itself runs over time with a duration it is handed.
     It may also run such an effect itself, and is then allowed, for
     each effect it runs, one reading of time and one comparison: it
-    keeps the duration it is handed and what remains of it in fields,
+    keeps what remains of the duration it is handed in a field, and the
+    duration too unless it reads it from such an asset,
     reduces what remains in `Update` by `Time.deltaTime`, compares it
     against zero to stop, and passes the fraction that remains, or a
     value mapped from it, to those Unity objects. Nothing outside the
@@ -203,7 +207,9 @@ Testing
     latching a press or release as the overlay's input rule describes
     counts as holding it unchanged. A member that compares what it reads against
     anything but `null`, computes with it, or times it is not glue; that
-    part moves to a plain C# class, test-first. A member may test or
+    part moves to a plain C# class, test-first. The rule after this list
+    names four things that are neither a comparison nor a computation.
+    A member may test or
     negate one `bool`, and only one in the whole member: that is
     neither a comparison nor a computation under this rule, whether
     the `bool` is Unity state, input the component holds — a latched
@@ -212,7 +218,8 @@ Testing
     field, a property, or a parameter holds, or one a method that
     takes no argument returns: what a method computes
     from an argument the member passes it, as `CompareTag` and
-    `Equals` do, is a comparison of that argument. A member that tests
+    `Equals` do, is a comparison of that argument, unless that rule
+    names it. A member that tests
     two is
     combining them, whether with `&&` or `||` or in separate
     statements, and that condition moves to the plain C# class.
@@ -220,11 +227,83 @@ Testing
     a comparison, two `bool` values included. Branching on what the
     plain-C# logic returns is none of these: an `if` on a `bool` it
     returns or a `switch` on an enum it returns applies its result,
-    and does not count as the member's one `bool`.
+    and does not count as the member's one `bool`. What a boot-lifetime
+    service returns is such a result. So is what a property holds,
+    when it is a property of plain-C# logic, of such a service, or of
+    a value either returned. What a member reads through the interface
+    of a boot-lifetime service is a result whatever implements the
+    service, a component included. So is what a method or a property
+    of a
+    component hands on: a value it gets from plain-C# logic or from
+    such a service in the call or the read itself and returns as the
+    same value, or a constant it returns where a `null` check kept it
+    from asking. A `bool`, an enum, a struct, or a record that a
+    component keeps in a field, an auto-property's included, is state
+    that component holds, however it reached the field: neither it
+    nor a property of it is a result.
+    An object of a plain C# class that is no record, kept in a field
+    and asked, is plain-C# logic itself, however it reached the
+    field. Results stay
+    uncounted however many a member tests or
+    negates, in separate statements or joined by `&&` or `||` with
+    each other and with the member's one `bool`.
   - A prototype — a type whose name ends in `Prototype`, written to find
     out how a mechanic plays or feels. The "components are humble"
     convention does not bind it: it may hold game rules in a component,
     untested. One is written only when the task asks for a prototype.
+- In this rule and in the component-glue rule above, a constant is a
+  literal, a `const`, an enum member, or a `static readonly` field
+  that nothing modifies. Under the presentation-code and
+  component-glue rules above, four things a member does are neither a
+  comparison nor a computation, and none counts as the member's one
+  `bool`:
+  - Packaging — building the value a member of a Unity object takes,
+    as a property the code assigns or an argument it passes, in one of
+    three forms: a constructor of a struct Unity declares; a copy of
+    such a struct with members of the copy assigned; or a static method
+    of the struct's type that returns the struct and takes no parameter
+    of that type, as `Quaternion.LookRotation` builds a rotation from
+    directions. Each argument, and each value assigned to a member of
+    the copy, is a constant or a value the member already has, with no
+    operator applied to it. `Vector3.Lerp` takes vectors and returns
+    one, so it computes.
+  - A cache lookup — `TryGetValue` on a cache: a
+    `Dictionary<TKey, TValue>` in a private field of the member's own
+    type, whose every value that type built for the key it is stored
+    under. Code adds an entry only where a lookup misses, replaces and
+    removes none, and empties the dictionary only whole. The call
+    stands for the `null` check a single cached object gets: where it
+    misses, the member builds the value, adds it, and goes on as it
+    does where it hits, or treats the miss as it would a `null`. A
+    lookup in any other dictionary — one that holds a count, a time,
+    or a flag, or one written any other way — is a comparison of its
+    key.
+  - Walking a list — a `for` statement over a list or an array the
+    member holds, and removing an element from a list in a field of
+    the member's own type by assigning the last element to that
+    element's position and removing the last. The index is a local the
+    `for` statement declares. In the statement's header and in the
+    removal, the only operands are that index, the number of elements
+    — the collection's `Count` or `Length`, or the number a call that
+    filled the collection returned — `0`, and `1`. Neither compares or
+    computes with an element's value: a loop that tests one, such as a
+    remaining time against zero, is judged as any other comparison.
+  - Reporting a broken setup — an `if` with no `else`, in `Awake` or
+    `Start`, that tests what the Editor assigned against `null` or a
+    constant: a serialized field of the component, a value reached
+    through one, or a property of its own GameObject. Its body calls
+    `Debug.LogError`, and anything else it does is setting the
+    component's `enabled` to `false` or returning. The condition's
+    result is kept in no local and no field. The `if` may stand in a
+    private method that only `Awake` or `Start` calls and that holds
+    nothing but such checks, a parameter standing for the value passed
+    to it; the method returns `false` where a check failed, and its
+    caller tests that result only to set `enabled` to `false` and
+    return. A member that compares the same values again, to choose
+    what it assigns or uses, is not reporting: that comparison is
+    judged as any other. The report itself — the log, the disabling,
+    and the return — is no result under the rule below and is owed no
+    test; the member owes one for whatever else it applies.
 - Of those four, only component glue is owed a test: each glue member
   that applies a result has that result asserted by a PlayMode test that
   runs the component. A member applies no result only when all it
