@@ -60,8 +60,9 @@ Conventions
 - A component reaches a component on its own GameObject with `GetComponent`,
   cached in `Awake`. It reaches another GameObject, or a component on one,
   through a serialized field assigned in the Editor or a reference passed by
-  whatever creates it — never a method of `GameObject` or
-  `UnityEngine.Object` whose name starts with `Find`, never a `GetComponent`
+  whatever creates it — never a method that `GameObject` or
+  `UnityEngine.Object` itself declares whose name starts with `Find`,
+  never a `GetComponent`
   method whose name ends in `InChildren` or `InParent`, never a `Transform`
   member that yields another `Transform` (`Find`, `GetChild`, `parent`,
   `root`, or enumerating its children), and never a static member: no
@@ -80,8 +81,13 @@ Conventions
   number does not pass that test. Where the overlay's analyzer reports
   a `static readonly` field or a get-only auto-property that nothing
   modifies, or a private static field that passes that test, the
-  member carries `[NoAutoStaticsCleanup]`. The contact rule and the
-  service rule below are the only exceptions.
+  member carries `[NoAutoStaticsCleanup]`. A method whose name starts
+  with `Find` that a type other than `GameObject` and
+  `UnityEngine.Object` declares is not banned by its name. Called on
+  an asset the component holds in a serialized field, one that returns
+  a part of that asset is allowed unless that part is a GameObject or
+  a component; the ban on `Transform` members stands. The contact
+  rule and the service rule below are the only exceptions.
 - The other party of a physics contact is known only when the contact
   happens, so no field can hold it. A component resolves it to a
   component with `GetComponentInParent<T>()`, called on the collider the
@@ -89,7 +95,13 @@ Conventions
   parameter of an `OnTrigger…` message, the `collider` of a `Collision`,
   `Collision2D`, `RaycastHit`, `RaycastHit2D`, or
   `ControllerColliderHit`, or a collider a physics query returns or
-  writes into a buffer. The call checks the collider's own GameObject
+  writes into a buffer. A component that receives the contact may pass
+  that collider, as it is, as an argument to another component on its
+  own GameObject while it handles the contact:
+  `GetComponentInParent<T>()` called there on that parameter is still
+  called on the collider the contact reports. The component it is
+  passed to keeps it in no field. The call checks the collider's own
+  GameObject
   first and then each parent, so the same call serves a collider on the
   object's root and one on a child of it. Any member of the contact or
   of its collider whose value is the other party's collider, rigidbody,
