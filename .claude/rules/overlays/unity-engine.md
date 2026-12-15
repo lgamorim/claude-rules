@@ -29,22 +29,33 @@ the same repo follow core unchanged.
   included platform is Editor — Editor scripts are not available in player
   builds.
 - Compiler arguments — `-nullable:enable` and `-warnaserror` — live in
-  `csc.rsp` at the root of the `Assets/` folder of the Unity project the repo
-  builds and tests in (for a package, the project its tests run in), never in
-  Player Settings' Additional Compiler Arguments, since an argument defined in
-  both can cause errors. Install `Microsoft.Unity.Analyzers` in that project
+  a `csc.rsp` that holds both, in the folder of each `.asmdef` the repo
+  holds that is not part of third-party content: the change that adds
+  an `.asmdef` adds its `csc.rsp`. That file applies to its own
+  assembly alone, not to one whose `.asmdef` sits in a subfolder or to
+  one that references it. No `csc.rsp` at the root of `Assets/` holds
+  either argument: a file there reaches every assembly the project
+  compiles from source that has no `csc.rsp` of its own, packages
+  included, and `com.unity.ugui` fails to compile under both. Neither
+  goes in Player Settings' Additional Compiler Arguments, since an
+  argument defined there and in a `csc.rsp` can cause errors. Install
+  `Microsoft.Unity.Analyzers` in the Unity project the repo builds and
+  tests in (for a package, the project its tests run in)
   as a DLL labelled `RoslynAnalyzer`, with no platform enabled in its
   import settings, in `Assets/Microsoft.Unity.Analyzers/`, with no
   `.asmdef` in that folder or directly in `Assets/`, and put a
   `Default.ruleset` at that `Assets/` root
   raising `UNT0007`, `UNT0008`, `UNT0023`, and `UNT0029` from
   their default `Info` to `Warning`, so the Editor compile reports its
-  diagnostics and `-warnaserror` fails on them. Placed so, all three
-  reach the assemblies that `.asmdef` files define, under `Assets/` and
-  in a package referenced by local path; an analyzer DLL in an
-  `.asmdef`'s folder or anywhere below it analyzes only that assembly
-  and those that reference it.
-  The build gate for this code is a zero-warning Editor compile; core's
+  diagnostics and `-warnaserror` fails on them. Placed so, the DLL and
+  the ruleset reach the assemblies that `.asmdef` files define, under
+  `Assets/` and in a package referenced by local path; an analyzer DLL
+  in an `.asmdef`'s folder or anywhere below it analyzes only that
+  assembly and those that reference it.
+  The build gate for this code is the Editor compile, which those
+  `csc.rsp` files make fail on any warning in their assemblies; a
+  warning in an assembly with no such file — a package's, or one in
+  third-party content — fails nothing. Core's
   `EnforceCodeStyleInBuild` and `dotnet format` gates apply to SDK-style
   projects only.
 - A project created with this release has domain reload on entering
