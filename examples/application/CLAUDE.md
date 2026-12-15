@@ -49,10 +49,14 @@ the `application-solo` profile plus the EF Core persistence overlay.
   naming and style rules (`_camelCase` private fields, `I`-prefixed interfaces,
   file-scoped namespaces, unused-using removal) so `dotnet format` and the
   build enforce them, not just prose. `EnforceCodeStyleInBuild` (in
-  `Directory.Build.props`) makes style violations fail the build; naming
-  violations are caught by `dotnet format`. `IDE0005` is scoped down for the
-  test projects, which omit `GenerateDocumentationFile` that build-time
-  `IDE0005` requires.
+  `Directory.Build.props`) makes the build fail on a naming violation, a
+  block-scoped namespace, or an unused `using`. For naming that takes the
+  severity `.editorconfig` gives `IDE1006`, without which the build
+  reports no naming violation. The build does not report a `this.`
+  qualification (`IDE0003`), which `.editorconfig` also sets to
+  `warning`: only `dotnet format` catches that one. `IDE0005` is scoped
+  down for the test projects, which omit `GenerateDocumentationFile`
+  that build-time `IDE0005` requires.
 - Entry point: `src/Contoso.Orders.Api/Program.cs`.
 - The `Orders` connection string carries the database password, so it never
   goes in `appsettings*.json` (`archetype/application.md`). Locally it comes

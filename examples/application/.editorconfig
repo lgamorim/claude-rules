@@ -125,6 +125,11 @@ dotnet_naming_rule.parameters_locals_are_camel_case.symbols = parameters_locals
 dotnet_naming_rule.parameters_locals_are_camel_case.style = camel_case
 dotnet_naming_rule.parameters_locals_are_camel_case.severity = warning
 
+# Report naming violations at build as well. The severity a naming rule
+# carries is enough for `dotnet format` to report a violation, but the build
+# reports IDE1006 only when this line gives it a severity.
+dotnet_diagnostic.IDE1006.severity = warning
+
 # --- Test-project override ---
 # Test projects don't set GenerateDocumentationFile (their public types exist
 # only for test discovery), which IDE0005-on-build requires. Keep it a
