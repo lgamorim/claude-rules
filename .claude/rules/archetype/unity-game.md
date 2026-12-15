@@ -184,9 +184,15 @@ Testing
     each effect it runs, one reading of time and one comparison: it
     keeps what remains of the duration it is handed in a field, and the
     duration too unless it reads it from such an asset,
-    reduces what remains in `Update` by `Time.deltaTime`, compares it
+    reduces what remains in `Update` by that reading, compares it
     against zero to stop, and passes the fraction that remains, or a
-    value mapped from it, to those Unity objects. Nothing outside the
+    value mapped from it, to those Unity objects. The reading is
+    `Time.unscaledDeltaTime` when the task says the effect keeps its
+    speed whatever `Time.timeScale` is. It is `Time.deltaTime` when
+    the task says the effect follows `Time.timeScale`, or says
+    neither and no code in the game's runtime assemblies assigns
+    `Time.timeScale`. Where the task says neither and such code
+    does, the change asks the maintainer which. Nothing outside the
     type reads those fields or
     a value derived from them, and when the effect ends the type raises
     no event and calls nothing but those Unity objects. A member may
@@ -219,7 +225,8 @@ Testing
     takes no argument returns: what a method computes
     from an argument the member passes it, as `CompareTag` and
     `Equals` do, is a comparison of that argument, unless that rule
-    names it. A member that tests
+    names it or what the method returns is a result under the
+    sentences below. A member that tests
     two is
     combining them, whether with `&&` or `||` or in separate
     statements, and that condition moves to the plain C# class.
@@ -232,15 +239,41 @@ Testing
     when it is a property of plain-C# logic, of such a service, or of
     a value either returned. What a member reads through the interface
     of a boot-lifetime service is a result whatever implements the
-    service, a component included. So is what a method or a property
-    of a
-    component hands on: a value it gets from plain-C# logic or from
-    such a service in the call or the read itself and returns as the
-    same value, or a constant it returns where a `null` check kept it
-    from asking. A `bool`, an enum, a struct, or a record that a
+    service, a component included. What a physics call returns or
+    writes is such a result as well, a physics call being a call to a
+    method that `Physics`, `Physics2D`, `PhysicsScene`,
+    `PhysicsScene2D`, `Collider`, `Collider2D`, `Rigidbody`, or
+    `Rigidbody2D` declares, a method named `Equals` aside. It is a
+    result throughout the call or read in which a member's own body
+    makes the physics call, whether or not a field keeps it as well.
+    What any other call or read finds in a field is state, as the
+    sentence on fields below says. Two tests of what a physics call
+    returned or wrote are no comparison: a `null` test of that value
+    or of one reached through it; and a comparison against `0` of
+    how many the call found — the number it returned from filling a
+    buffer, or the `Length` of a collection it returned — while
+    that number or that collection is a result. What either test
+    yields is a result too when the value tested, or the one it was
+    reached through, is a result. In the call or read in which a
+    member's own body makes the physics call, what the test yields
+    stays a result whether or not a field keeps it as well. A
+    `RaycastHit2D` converted to `bool` is the `null` test of its
+    `collider`, wherever the hit is kept.
+    Whatever else a member does with what a physics call
+    returned or wrote — comparing a distance, computing with a
+    point — is judged as it is for any other Unity state the member
+    reads. What a method or a property of a component hands on is a
+    result too: a value it gets in the call or the read itself —
+    from plain-C# logic, from such a service, from a physics call,
+    or as a result one of those two tests yields — and returns as
+    the same value, or a constant it returns where a `null` check
+    kept it from asking. A `bool`, an enum, a struct, or a record that a
     component keeps in a field, an auto-property's included, is state
     that component holds, however it reached the field: neither it
-    nor a property of it is a result.
+    nor a property of it is a result. The exception, stated above,
+    is what a physics call returned or wrote, and what one of the
+    two tests yielded from it, in the call or read in which a
+    member's own body makes that physics call.
     An object of a plain C# class that is no record, kept in a field
     and asked, is plain-C# logic itself, however it reached the
     field. Results stay
@@ -314,7 +347,11 @@ Testing
   calls a boot-lifetime service, calls plain-C# logic that keeps or
   changes state, or raises an event. A member that applies a result
   and branches on a `bool` field its own component sets has each
-  branch asserted, the one that applies nothing included. Input the
+  branch asserted, the one that applies nothing included. That
+  assertion is owed even where what the other branch calls would
+  itself ignore a repeat, so that the assertion would pass with the
+  field removed: it pins what the component does against a later
+  change to either. Input the
   component holds in a field — a latched press or release, a flag set
   while an action is held — is not such a field, so the member that
   reads it owes only the result it applies. One test class may cover

@@ -199,7 +199,15 @@ the same repo follow core unchanged.
   Test Framework removes nothing between tests; `Object.Destroy` logs
   an error in an EditMode test and, in a PlayMode test, destroys the
   object only after the current frame's update, so a test that starts
-  in the same frame still finds it.
+  in the same frame still finds it. In a fixture where a test yields
+  `EnterPlayMode`, or the `[UnitySetUp]` does, every test destroys
+  them instead in the `[UnityTearDown]` the rule on `EnterPlayMode`
+  below requires, after that method's two steps, which yield nothing
+  after a test that did not enter Play mode. `[TearDown]` runs before
+  `[UnityTearDown]`, with the Editor still in Play mode after a test
+  that entered it, and a GameObject that was in the scene when Play
+  mode was entered and is destroyed before the exit completes is in
+  the scene again after it.
 - A PlayMode test creates the objects it needs — a `GameObject` with
   the components under test, or an instance of the prefab under test —
   and loads no scene that ships in a player.
@@ -228,17 +236,21 @@ the same repo follow core unchanged.
   `[UnityTearDown]`, or `[UnityOneTimeSetUp]` or
   `[UnityOneTimeTearDown]` when it runs once for the fixture.
 - A test that yields `EnterPlayMode`, or whose `[UnitySetUp]` does, has
-  a `[UnityTearDown]` that yields `ExitPlayMode` while
-  `EditorApplication.isPlaying` is `true`: a failing assertion skips the
-  rest of the test's body, so an exit there is not enough. The body may
-  also yield `ExitPlayMode` wherever it leaves Play mode — at its end,
-  or before it checks state after leaving; the teardown then finds the
-  Editor out of Play mode and yields nothing. A fixture whose
-  `[UnityOneTimeSetUp]` yields `EnterPlayMode` has a
-  `[UnityOneTimeTearDown]` that yields `ExitPlayMode` under the same
-  condition. `ExitPlayMode` throws
-  when the Editor is not in Play mode, and the next `EnterPlayMode`
-  throws when it still is.
+  a `[UnityTearDown]` that leaves Play mode in two steps: it yields
+  `ExitPlayMode` if `EditorApplication.isPlayingOrWillChangePlaymode`
+  is `true`, then yields `null` while `EditorApplication.isPlaying` is
+  `true`. A failing assertion skips the rest of the test's body, so an
+  exit there is not enough. Where the body leaves Play mode itself — at
+  its end, or before it checks state after leaving — it takes the same
+  two steps; the teardown then finds both properties `false` and yields
+  nothing. A fixture whose `[UnityOneTimeSetUp]` yields `EnterPlayMode`
+  has a `[UnityOneTimeTearDown]` that takes the same two steps.
+  `ExitPlayMode` throws when `isPlayingOrWillChangePlaymode` is
+  `false`, and `EnterPlayMode` throws when `isPlaying` is `true`. Once
+  code has set `isPlaying` to `false`, `isPlayingOrWillChangePlaymode`
+  reads `false` at once and `isPlaying` stays `true` until the exit
+  completes: the first step then yields nothing, and the second waits
+  the exit out.
 - Keep the default Force Text asset serialization and Visible Meta Files
   modes. Commit every asset together with its `.meta` file, which holds the
   ID references resolve through, and move or rename assets inside the Editor.
