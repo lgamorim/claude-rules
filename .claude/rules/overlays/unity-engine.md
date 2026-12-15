@@ -250,7 +250,23 @@ the same repo follow core unchanged.
   code has set `isPlaying` to `false`, `isPlayingOrWillChangePlaymode`
   reads `false` at once and `isPlaying` stays `true` until the exit
   completes: the first step then yields nothing, and the second waits
-  the exit out.
+  the exit out. Domain reload on entering Play mode stays disabled, as
+  a project created with this release has it: in Project Settings'
+  Editor tab, under Enter Play Mode Settings,
+  `When entering Play Mode` is `Reload Scene only`, the default, or
+  `Do not reload Domain or Scene`. This rule and the rule above on
+  destroying objects assume it. With domain reload enabled, where a
+  test's body yields `EnterPlayMode`, the Test Framework runs
+  `[SetUp]` a second time after the reload, in Play mode, and the
+  objects its first run created stay in the scene after the exit with
+  no field holding them, where the tests that follow find them.
+  Domain reload is disabled where `ProjectSettings/EditorSettings.asset`
+  of the Unity project the repo builds and tests in holds
+  `m_EnterPlayModeOptionsEnabled: 1` with `m_EnterPlayModeOptions: 1`,
+  as a project created with this release does, or with
+  `m_EnterPlayModeOptions: 3`, scene reload being disabled too. Where
+  the file holds neither pair, a change that would add a yield of
+  `EnterPlayMode` first asks the maintainer.
 - Keep the default Force Text asset serialization and Visible Meta Files
   modes. Commit every asset together with its `.meta` file, which holds the
   ID references resolve through, and move or rename assets inside the Editor.
