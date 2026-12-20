@@ -72,10 +72,14 @@ the same repo follow core unchanged.
   `AutoStaticsCleanupCodeGenerator`, Unity cannot reset the member,
   and the change asks the maintainer how to change the member. A
   reported member carries `[NoAutoStaticsCleanup]` instead, which
-  leaves its value alone, in two cases only: its type resets it in a
+  leaves its value alone, in three cases only: its type resets it in a
   method that carries `[RuntimeInitializeOnLoadMethod]` with
-  `RuntimeInitializeLoadType.SubsystemRegistration`, or an archetype
-  imported with this module names it. The analysis is never turned off.
+  `RuntimeInitializeLoadType.SubsystemRegistration`; it is a
+  `static readonly` field or a get-only auto-property whose value
+  nothing modifies, the state of an object and the contents of a
+  collection it holds included, in whichever assembly it sits; or an
+  archetype imported with this module names it. The analysis is never
+  turned off.
 - A value whose type derives from `UnityEngine.Object` is null-checked with
   `== null` or `!= null`. Never `is null`, `is not null`, `?.`, `??`, or
   `??=`: they bypass Unity's overloaded equality and treat a destroyed
@@ -284,6 +288,13 @@ the same repo follow core unchanged.
   Never commit `Library/`, `Temp/`, `obj/`, `Logs/`, `UserSettings/`, player
   build output, or the IDE-generated `.csproj`/`.sln` files.
 - Never hand-edit a file Unity serializes as YAML (its first line is
-  `%YAML`): scenes, prefabs, and other assets. Change it in the Editor or
+  `%YAML`): scenes, prefabs, and other assets. Never hand-edit a
+  `.meta` file either: it holds its asset's import settings as well
+  as the asset's ID. Change either kind of file in the Editor or
   through an Editor script, and resolve its merge conflicts with
-  UnityYAMLMerge.
+  UnityYAMLMerge. No `.meta` file is written by hand. One that comes
+  with its file or folder from outside the project, or from the
+  repository's history, is committed as it came. A copy of a file or
+  a folder the project holds is made without its `.meta`. Where a
+  change adds a file or a folder Unity imports that then has none, it
+  commits the `.meta` the Editor creates for it on import.

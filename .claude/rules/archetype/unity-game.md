@@ -79,9 +79,10 @@ Conventions
   method returns the same result whatever earlier calls left in the
   field. A counter behind a static method that returns the next
   number does not pass that test. Where the overlay's analyzer reports
-  a `static readonly` field or a get-only auto-property that nothing
-  modifies, or a private static field that passes that test, the
-  member carries `[NoAutoStaticsCleanup]`. A method whose name starts
+  a private static field that passes that test, in a runtime assembly,
+  the member carries `[NoAutoStaticsCleanup]`; in any other assembly
+  the overlay alone says which attribute such a field carries. A
+  method whose name starts
   with `Find` that a type other than `GameObject` and
   `UnityEngine.Object` declares is not banned by its name. Called on
   an asset the component holds in a serialized field, one that returns
@@ -151,9 +152,15 @@ Conventions
     the maintainer's instruction. Until the maintainer names a first
     one, the game has no `GameServices`.
   - A test that runs a component reading a property assigns the
-    property a fake in `[SetUp]`. A test that assigns a property, or
-    runs the component that assigns them, calls `Clear` in
-    `[TearDown]`.
+    property a fake in `[SetUp]`: an object the test builds that
+    implements the property's interface and reaches none of four
+    things: a file, `PlayerPrefs`, a scene load, an audio device.
+    Those four are the whole test. The game's own class for the
+    service is a fake only when it is a plain C# class and the test
+    builds it over stand-ins, declared in a test assembly, for
+    whatever would reach one of the four. A test that assigns a
+    property, or runs the component that assigns them, calls `Clear`
+    in `[TearDown]`.
 - The reference rule and the contact rule bind all code in a runtime
   assembly, whatever its type and
   whichever message runs it: a type that is not a component is
