@@ -291,10 +291,60 @@ the same repo follow core unchanged.
   `%YAML`): scenes, prefabs, and other assets. Never hand-edit a
   `.meta` file either: it holds its asset's import settings as well
   as the asset's ID. Change either kind of file in the Editor or
-  through an Editor script, and resolve its merge conflicts with
-  UnityYAMLMerge. No `.meta` file is written by hand. One that comes
-  with its file or folder from outside the project, or from the
-  repository's history, is committed as it came. A copy of a file or
-  a folder the project holds is made without its `.meta`. Where a
-  change adds a file or a folder Unity imports that then has none, it
-  commits the `.meta` the Editor creates for it on import.
+  through an Editor script. No `.meta` file is written by hand. One
+  that comes with its file or folder from outside the project, or
+  from the repository's history, is committed as it came. A copy of
+  a file or a folder the project holds is made without its `.meta`.
+  Where a change adds a file or a folder Unity imports that then has
+  none, it commits the `.meta` the Editor creates for it on import.
+- A merge conflict in a file the rule above covers is never resolved
+  by editing the file's text. `.gitattributes` routes `*.unity` and
+  `*.prefab`, and no other pattern, to a merge driver named
+  `unityyamlmerge`, which runs UnityYAMLMerge, the tool the Editor
+  ships. Git reads a driver's command from its configuration, which
+  no commit carries: each clone holds the command as
+  `merge.unityyamlmerge.driver` in its own configuration, never the
+  global one, and the command runs the UnityYAMLMerge of the editor
+  installation whose version is `m_EditorVersion` in
+  `ProjectSettings/ProjectVersion.txt` of the Unity project the repo
+  builds and tests in. A clone that does not define the driver merges
+  a scene or a prefab as text and reports nothing: where a merge, a
+  rebase, or a cherry-pick leaves conflict markers in one, the change
+  aborts it, defines the driver in that clone, and repeats it. The
+  driver's command is the tool's path followed by
+  `merge -h -p --fallback none --force %O %B %A %A`, and nothing
+  else. The second `%A` is where the tool writes the merge: without
+  it the tool prints the merge and leaves the file as it was.
+  `--force`: Git hands a merge driver files with no extension, and
+  without it the tool merges no file whose name does not end in
+  `.unity` or `.prefab`. `--fallback none`: without it the tool hands
+  a conflict to another merge tool, and where it finds none it writes
+  no file, so the other side's changes that do not conflict are lost.
+  `-h`: without it the tool reports an error in a dialog and waits
+  there. `-p`: for a value in conflict the file then holds the one
+  from the side Git passes as `%B`. No other file goes through the
+  tool: it cannot read a `.meta` file, and with `--force` it can keep
+  both sides' values of one material property and report no conflict.
+  Where UnityYAMLMerge reports a conflict in a scene or a prefab, it
+  has merged the changes that do not conflict: the change asks the
+  maintainer which side's value stands for each conflict reported and
+  sets that value in the Editor or through an Editor script. A
+  conflict Git reports in any other such file is resolved by taking
+  one side's file whole and making the other side's change again in
+  the Editor or through an Editor script. Git's index holds the file
+  at three stages while it is in conflict: stage `1` is the version
+  Git took as the base of both sides, stage `2` the side Git calls
+  `ours`, and stage `3` the side it calls `theirs`. The side taken
+  is the one whose stage differs from stage `1` in more lines, the
+  added and the removed lines `git diff --numstat` reports between
+  the two stages counted together. Where the file has no stage `1`,
+  each side's count is the number of lines its stage holds. Where
+  the two counts are equal, the side taken is stage `2`. Where both
+  sides changed the same value, the change first asks the maintainer
+  which stands. Neither procedure applies to a file the rule above
+  covers that is in conflict with no stage `2` or no stage `3`, a
+  scene or a prefab included, and one with stage `1` alone included,
+  whatever Git or UnityYAMLMerge has written for it: no count is
+  taken and no value is asked for. The change first asks the
+  maintainer what becomes of the file, naming the stages it has, and
+  does what the answer says.
