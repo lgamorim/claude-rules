@@ -308,10 +308,31 @@ the same repo follow core unchanged.
   installation whose version is `m_EditorVersion` in
   `ProjectSettings/ProjectVersion.txt` of the Unity project the repo
   builds and tests in. A clone that does not define the driver merges
-  a scene or a prefab as text and reports nothing: where a merge, a
-  rebase, or a cherry-pick leaves conflict markers in one, the change
-  aborts it, defines the driver in that clone, and repeats it. The
-  driver's command is the tool's path followed by
+  a scene or a prefab as text and reports nothing. Before a merge, a
+  rebase, a cherry-pick, a revert, or a `git stash apply` or
+  `git stash pop`, the change therefore runs
+  `git config --local --get merge.unityyamlmerge.driver` in the clone
+  in either of two cases: the operation's incoming commits change a
+  `*.unity` or `*.prefab` file, or the working tree or the index holds
+  an uncommitted change to one, an untracked file not counting. Where it
+  prints nothing, or a driver command that does not run that installation's
+  UnityYAMLMerge with exactly the arguments this rule gives, the change sets
+  the driver's command in that configuration. The incoming commits are the
+  ones a merge brings in that the current branch lacks, the ones a rebase
+  replays, the ones a cherry-pick picks, the ones a revert reverts,
+  and the stash entry a `git stash apply` or `git stash pop` applies,
+  which is a commit. A commit changes a file where the file differs
+  between that commit and any one of its parents, so a change that a
+  later incoming commit undoes still counts. A stash entry is judged against
+  its first parent alone, the commit it was made on. Git runs the driver for
+  a file only where both sides of the operation changed it, and a
+  rebase that stashes an uncommitted change applies it again as one
+  side. Where a merge, a rebase, or a cherry-pick all the same leaves
+  conflict markers in a scene or a prefab, the change aborts it, sets
+  the command, and repeats it. Where the command is to be set and the
+  machine holds no installation of that editor version, the change
+  does not run or repeat the operation: it first asks the maintainer.
+  The driver's command is the tool's path followed by
   `merge -h -p --fallback none --force %O %B %A %A`, and nothing
   else. The second `%A` is where the tool writes the merge: without
   it the tool prints the merge and leaves the file as it was.
