@@ -194,7 +194,7 @@ Placement
   `Shared/`.
 - With `persistence-efcore.md`: no entity or value object of the area
   is an EF-mapped entity type or part of one, so the mapping rules
-  `design-domain-model.md` states for that overlay bind nothing here.
+  that overlay states for `design-domain-model.md` bind nothing here.
   The event store row and the row of each projection are EF-mapped
   entity types of one `DbContext`, and `ProjectAsync` takes that
   `DbContext` as its first parameter. The code that saves a root adds
@@ -208,9 +208,9 @@ Placement
   `ExecuteUpdateAsync` or `ExecuteDeleteAsync`, which run at once,
   outside that `SaveChangesAsync`.
 - Where `persistence-dapper.md` is imported and `persistence-efcore.md`
-  is not: the rule `design-domain-model.md` has an agent ask the
-  maintainer for there, on how a root is rebuilt from the rows read,
-  is `Replay`, and is not asked for. The SQL that reads a stream lives
+  is not: the rule `persistence-dapper.md` has an agent ask the
+  maintainer for, on how a root is rebuilt from the rows read, is
+  `Replay`, and is not asked for. The SQL that reads a stream lives
   in the type that loads a root, and reads into the event store row
   type kept beside it. These are stated exceptions to that overlay's
   rules that the record a read materializes into belongs to the

@@ -91,3 +91,7 @@ declared in the slice's folder. The handler is tested under
   tests drive the Application layer against test doubles of its repository
   interfaces; type handlers are plain classes with an ordinary unit-test
   loop.
+- Where `design-domain-model.md` is imported and `persistence-efcore.md`
+  is not, this overlay has no rule for how a repository type rebuilds a
+  root of that overlay from the rows it reads. Ask the maintainer for
+  one before the first aggregate is persisted.

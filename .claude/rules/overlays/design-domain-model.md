@@ -15,10 +15,7 @@ Terms
 - A **domain type** is an entity, a value object, a domain service, a
   domain exception, or a domain event.
 - An **entity** is a domain type with an identity: it is the same entity
-  while its other state changes. The EF-mapped entity type of
-  `persistence-efcore.md` is a wider thing — any class a `DbContext`
-  maps, the outbox row of `design-event-driven.md` included — and keeps
-  its qualifier.
+  while its other state changes.
 - A **value object** is a domain type with no identity: two are equal
   when their members are. It is what `architecture-clean.md` and
   `architecture-vertical-slice.md` call a value an entity holds.
@@ -150,41 +147,13 @@ Placement
   included, a stated exception to that overlay's folder rule, which
   sends a type that is neither an entity nor a value an entity holds to
   a slice's folder or to `Shared/`.
-- With `persistence-efcore.md`, an entity keeps the shape this overlay
-  gives it, which narrows that overlay's ORM exception permitting
-  settable properties. Each mapped property declares a `private`
-  setter: EF Core does not map a get-only property by convention.
-- With `persistence-efcore.md`, EF Core can create an entity through a
-  constructor whose every parameter matches a mapped property by name,
-  as `customerName` matches `CustomerName`. A value object mapped by a
-  value converter is such a property; one mapped as a complex type is
-  not. An entity with such a constructor declares no other for EF Core,
-  unless that constructor records a domain event: EF Core would run it
-  for each entity it loads, and every loaded root would hold that event
-  again. Such a root, and an entity with no constructor EF Core can
-  bind, adds a `private` parameterless constructor, which EF Core then
-  uses; it assigns `null!`
-  to each non-nullable reference property the compiler would otherwise
-  report (`CS8618`), with the comment core requires saying that EF Core
-  sets it.
-- With `persistence-efcore.md`, a value object held in one property is
-  mapped by a value converter (`HasConversion`) when it has one member,
-  and as a complex type (`ComplexProperty`) when it has several, with an
-  explicit `Property` call for each member: without those calls EF Core
-  finds no constructor it can bind. An id that is a value object is
-  mapped by its value converter like any other, and is the key.
-- Where `persistence-dapper.md` is imported and `persistence-efcore.md`
-  is not, this overlay has no rule for how a repository type rebuilds a
-  root from the rows it reads. Ask the maintainer for one before the
-  first aggregate is persisted.
 
 Testing
 - Each invariant has unit tests on the domain type that enforces it,
   with no test double: one for state the invariant allows, and one
   asserting the domain exception by type for state it refuses.
 - A test builds a domain type through the constructors and methods
-  production code calls — never through reflection, and never through a
-  constructor declared for EF Core.
+  production code calls — never through reflection.
 - A root's test asserts each domain event it records, by type and by
   member.
 - Each `catch` clause that translates a domain exception has a test

@@ -102,7 +102,7 @@ both carries both.
 
 | Module | What it covers |
 |--------|----------------|
-| [`persistence-efcore.md`][efcore] | The ORM exception to "prefer records", mapping in `OnModelCreating`, migrations, real-engine integration tests. |
+| [`persistence-efcore.md`][efcore] | The ORM exception to "prefer records", mapping in `OnModelCreating`, migrations, real-engine integration tests, and how the entities and value objects of the domain-model overlay are mapped. |
 | [`persistence-dapper.md`][dapper] | Positional records bound through the constructor, explicit column lists, parameters only, `CommandDefinition` cancellation, a unit of work as one repository method under one `DbTransaction`, DbUp migrations, integration tests against the production engine. |
 
 #### Frontend
@@ -147,7 +147,7 @@ parts react to each other through events.
 
 | Module | What it covers |
 |--------|----------------|
-| [`design-domain-model.md`][domain-model] | A domain model in the tactical patterns of Domain-Driven Design: `sealed record` value objects that enforce their invariants in one constructor, entity classes changed only through their methods, aggregates loaded and saved whole through their root, one `sealed` exception type per invariant, translated only by the code that produces the response, `<Fact>DomainEvent` records a root hands to the outbox publisher, and how EF Core maps these types. |
+| [`design-domain-model.md`][domain-model] | A domain model in the tactical patterns of Domain-Driven Design: `sealed record` value objects that enforce their invariants in one constructor, entity classes changed only through their methods, aggregates loaded and saved whole through their root, one `sealed` exception type per invariant, translated only by the code that produces the response, and `<Fact>DomainEvent` records a root hands to the outbox publisher. Names no library: the EF Core overlay says how it maps these types. |
 | [`design-cqrs.md`][cqrs] | Command Query Responsibility Segregation in code, over one database: every use case a command or a query, commands that return at most the id of what they created, queries that return one `<UseCase>Response` record and change nothing, one `sealed` handler per use case called directly with no mediator, and, where both persistence overlays are carried, EF Core for every command and Dapper for every query. |
 | [`design-event-sourcing.md`][event-sourcing] | Event sourcing in one database, for every aggregate of an area that also follows the domain-model and CQRS overlays: a root that changes state only in `Apply` and is rebuilt by `Replay`, `<Fact>DomainEvent` records as a permanent contract with a stored `EventName`, an append-only event store whose per-stream version is the concurrency check, projections written by one `IProjector` each in the transaction that appends, and how EF Core stores them. |
 | [`design-event-driven.md`][event-driven] | Events between parts of an application: `<Fact>IntegrationEvent` records with a stable wire name, published only through an outbox in the publisher's transaction, delivered at least once after commit by a background dispatcher, consumers idempotent through an inbox, additive-only event contracts. |

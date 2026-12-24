@@ -67,6 +67,15 @@ changes a file under `examples/application/` or that workflow file, and
   (BenchmarkDotNet, EF Core, Testcontainers), never a specific repo name. The
   concrete repo→profile mapping belongs only in `README.md`, which never leaves
   this repo.
+- **`overlays/design-domain-model.md` names no library.** It names no
+  library, framework, or package, and no overlay written for one, such
+  as `overlays/persistence-efcore.md` or `overlays/frontend-mvc.md`.
+  Two things are not such names and stay: C# language constructs and
+  .NET base-library types, and the words its domain-exception rule
+  uses for the code that translates an exception and the code that
+  never does — endpoint, page handler, controller action, component,
+  middleware, filter, handler. A rule that ties its domain types to a
+  library or a framework lives in the overlay written for it.
 - **Graduate by file, not by conditional.** Claude treats all imported prose as
   active, so it cannot skip an "if solo…" paragraph in a team project. Anything
   that toggles on a condition the agent cannot observe in its context — team
