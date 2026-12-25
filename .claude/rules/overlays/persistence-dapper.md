@@ -108,3 +108,34 @@ declared in the slice's folder. The handler is tested under
   is not, this overlay has no rule for how a repository type rebuilds a
   root of that overlay from the rows it reads. Ask the maintainer for
   one before the first aggregate is persisted.
+- With `design-event-sourcing.md`, where `persistence-efcore.md` is
+  not imported, in an area that follows `design-event-sourcing.md`:
+  the rule the bullet above has an agent ask the maintainer for, on
+  how a root is rebuilt from the rows read, is that overlay's
+  `Replay`, and is not asked for. The SQL that reads a stream lives in
+  the type that loads a root, and reads into the event store row type
+  kept beside it. These are stated exceptions to the rules above that
+  the record a read materializes into belongs to the Application layer
+  and, in an area that follows `architecture-vertical-slice.md`, that
+  the slice's handler holds and runs the slice's SQL and reads into a
+  record of the slice. This overlay has no rule for how the event
+  store rows and the projection rows are written in one transaction.
+  Ask the maintainer for one before the first aggregate is persisted.
+- With `design-cqrs.md`, where `persistence-efcore.md` is imported
+  too, in an area that follows `design-cqrs.md`: a command of that
+  overlay reads and writes through EF Core alone, and a query reads
+  through Dapper alone. Dapper runs no statement that writes. Of the
+  outbox rules this overlay and `persistence-efcore.md` state for
+  `design-event-driven.md`, the one in `persistence-efcore.md` then
+  says how a command's outbox row is written.
+- With `design-event-driven.md`: the insert into the outbox or inbox
+  of that overlay is one call of the unit of work that writes the
+  state change, under its `DbTransaction`. Where
+  `persistence-efcore.md` is imported too, the dispatcher of
+  `design-event-driven.md` reads and updates the outbox through the
+  `DbContext`. Otherwise its SQL lives in a repository type of its
+  own, which implements no interface and reads into the outbox row
+  type kept beside it, since only the dispatcher calls it. These are
+  stated exceptions to the rules above that a repository type
+  implements an Application-layer interface and that the record a
+  read materializes into belongs to the Application layer.

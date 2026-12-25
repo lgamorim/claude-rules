@@ -23,6 +23,11 @@ SSR, Interactive Server, Interactive WebAssembly, or Auto).
   contracts bind a route the HTTP-client implementation calls as they
   bind any other route. This rule defines no route as a served
   contract and exempts none.
+- With `design-cqrs.md`, a command and a query being that overlay's:
+  a component that has run a command and shows state the command
+  changed runs the query for that state right after the command — a
+  stated exception to the one-call rule `architecture-clean.md` and
+  `architecture-vertical-slice.md` set for host code.
 - DI lifetimes shift per mode: Scoped on Interactive Server means per-circuit
   (long-lived, one per tab), and on WebAssembly is effectively a singleton.
   Never treat a scoped service as per-operation; for EF Core use

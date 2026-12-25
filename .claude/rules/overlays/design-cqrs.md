@@ -21,8 +21,8 @@ Terms
 - In this overlay **handler** means the type that carries out one
   command or one query. In an area that follows
   `architecture-vertical-slice.md` it is that overlay's slice handler.
-  The page handlers of `frontend-mvc.md` and the type handlers of
-  `persistence-dapper.md` are other things and keep their qualifiers.
+  A handler of another kind, which another imported overlay names, is
+  another thing and keeps its qualifier.
 - An area **follows** an overlay when the overlay is imported and, where
   `architecture-areas.md` is imported too, the area's row names it.
 
@@ -39,8 +39,8 @@ Commands and queries
   query's a `sealed record` named `<UseCase>Query`. A use case with no
   input has neither.
 - A command, query, or response record belongs to one use case: no other
-  use case uses it. A response holds no entity — neither an EF-mapped
-  entity type nor an entity of `design-domain-model.md`.
+  use case uses it. A response holds no entity of
+  `design-domain-model.md`.
 
 Handlers
 - Each use case has one handler: a `sealed class` named
@@ -86,20 +86,6 @@ Placement
   dispatcher calls it through that interface — stated exceptions to
   this overlay's rules on the interfaces handlers share and on how code
   calls a handler.
-- With `frontend-blazor.md`: a component that has run a command and
-  shows state the command changed runs the query for that state right
-  after the command — a stated exception to the one-call rule
-  `architecture-clean.md` and `architecture-vertical-slice.md` set for
-  host code.
-- Where `persistence-efcore.md` is imported and `persistence-dapper.md`
-  is not: a query reads through the `DbContext` and projects into its
-  response inside the query, with `Select`. It never materializes an
-  EF-mapped entity type.
-- Where both are imported: a command reads and writes through EF Core
-  alone, and a query reads through Dapper alone. Dapper runs no
-  statement that writes. Of the two persistence rules of
-  `design-event-driven.md`, the EF Core one then says how a command's
-  outbox row is written.
 
 Testing
 - The code that reads a query's data from the database is tested under

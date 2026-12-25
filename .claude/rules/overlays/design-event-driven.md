@@ -14,9 +14,9 @@ outside the repo.
 
 Terms
 - In this overlay **event** means an integration event: a record stating
-  a state change its publisher has committed. The UI events of
-  `frontend-blazor.md` and C# `event` members are other things and keep
-  their qualifiers.
+  a state change its publisher has committed. An event of another kind
+  that another imported overlay names, and a C# `event` member, are
+  other things and keep their qualifiers.
 - The **publisher** of an event is the code that commits the state
   change it states. A **consumer** is a type that reacts to one event
   type.
@@ -140,23 +140,6 @@ Placement
   dispatcher. The dispatcher is tested under `.IntegrationTests` all the
   same — a stated exception to that overlay's unit-testing of the types
   in `Shared/`.
-- With `persistence-efcore.md`: the outbox row is an EF-mapped entity
-  type of the `DbContext` that maps the publisher's state, and the inbox
-  row of the one that maps the consumer's. The publisher adds the outbox
-  row to the `DbContext` instance tracking the state change, and one
-  `SaveChangesAsync` call saves both, which EF Core applies in one
-  transaction on a provider that supports them. A consumer saves its
-  inbox row with its write the same way.
-- With `persistence-dapper.md`: the insert into the outbox or inbox is
-  one call of the unit of work that writes the state change, under its
-  `DbTransaction`. Where `persistence-efcore.md` is imported too, the
-  dispatcher reads and updates the outbox through the `DbContext`.
-  Otherwise its SQL lives in a repository type of its own, which
-  implements no interface and reads into the outbox row type kept beside
-  it, since only the dispatcher calls it. These are stated exceptions to
-  that overlay's rules that a repository type implements an
-  Application-layer interface and that the record a read materializes
-  into belongs to the Application layer.
 
 Testing
 - A publisher's tests assert the event it publishes, by type and by

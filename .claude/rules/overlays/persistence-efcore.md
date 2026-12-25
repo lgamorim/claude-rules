@@ -107,3 +107,46 @@ business module, which is that overlay's term.
 
 With `architecture-microservices.md`, the body types of a served
 contract of that overlay hold no EF-mapped entity type.
+
+With `design-cqrs.md`, the rules below bind the code that overlay
+binds: under `architecture-areas.md`, the areas whose rows name it. A
+command, a query, and a response are that overlay's.
+
+- A response holds no EF-mapped entity type.
+- Where `persistence-dapper.md` is not imported: a query reads through
+  the `DbContext` and projects into its response inside the query,
+  with `Select`. It never materializes an EF-mapped entity type.
+
+With `design-event-driven.md`, the rule below binds the code that
+overlay binds: under `architecture-areas.md`, the areas whose rows
+name it. The outbox, the inbox, a publisher, and a consumer are that
+overlay's.
+
+- The outbox row is an EF-mapped entity type of the `DbContext` that
+  maps the publisher's state, and the inbox row of the one that maps
+  the consumer's. The publisher adds the outbox row to the `DbContext`
+  instance tracking the state change, and one `SaveChangesAsync` call
+  saves both, which EF Core applies in one transaction on a provider
+  that supports them. A consumer saves its inbox row with its write
+  the same way.
+
+With `design-event-sourcing.md`, the rule below binds the code that
+overlay binds: under `architecture-areas.md`, the areas whose rows
+name it. The event store, a projection, a projector, and
+`ProjectAsync` are that overlay's.
+
+- No entity or value object of the area is an EF-mapped entity type or
+  part of one, so the mapping rules this overlay states for
+  `design-domain-model.md` bind nothing there. The event store row and
+  the row of each projection are EF-mapped entity types of one
+  `DbContext`, and `ProjectAsync` takes that `DbContext` as its first
+  parameter. The code that saves a root adds the event store rows to
+  one `DbContext` instance and passes that instance to the projectors,
+  which add and change projection rows through it. One
+  `SaveChangesAsync` call then saves them all, which EF Core applies
+  in one transaction on a provider that supports them. A projector
+  calls no `SaveChangesAsync`. It gets a row it changes with
+  `FindAsync`, which returns a row that an earlier domain event of the
+  same save added, as a query does not. It never calls
+  `ExecuteUpdateAsync` or `ExecuteDeleteAsync`, which run at once,
+  outside that `SaveChangesAsync`.

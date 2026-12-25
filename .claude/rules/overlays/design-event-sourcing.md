@@ -157,8 +157,8 @@ Projections
   it, which empties it first.
 - `IProjector` has one method, `ProjectAsync`, which returns a `Task`.
   Its parameters are the root's id as a `Guid`, the domain event as an
-  `IDomainEvent`, and a `CancellationToken`, after any parameter a
-  persistence rule under Placement adds. `ProjectAsync` is one `switch`
+  `IDomainEvent`, and a `CancellationToken`, after any parameter
+  another imported overlay adds. `ProjectAsync` is one `switch`
   over the domain event's type, with an arm for each type that changes
   the projection and no default arm.
 - A projector derives its rows from the domain events alone: it reads
@@ -192,34 +192,6 @@ Placement
   saves and the projectors are tested under `.IntegrationTests` — a
   stated exception to that overlay's unit-testing of the types in
   `Shared/`.
-- With `persistence-efcore.md`: no entity or value object of the area
-  is an EF-mapped entity type or part of one, so the mapping rules
-  that overlay states for `design-domain-model.md` bind nothing here.
-  The event store row and the row of each projection are EF-mapped
-  entity types of one `DbContext`, and `ProjectAsync` takes that
-  `DbContext` as its first parameter. The code that saves a root adds
-  the event store rows to one `DbContext` instance and passes that
-  instance to the projectors, which add and change projection rows
-  through it. One `SaveChangesAsync` call then saves them all, which
-  EF Core applies in one transaction on a provider that supports them.
-  A projector calls no `SaveChangesAsync`. It gets a row it changes
-  with `FindAsync`, which returns a row that an earlier domain event of
-  the same save added, as a query does not. It never calls
-  `ExecuteUpdateAsync` or `ExecuteDeleteAsync`, which run at once,
-  outside that `SaveChangesAsync`.
-- Where `persistence-dapper.md` is imported and `persistence-efcore.md`
-  is not: the rule `persistence-dapper.md` has an agent ask the
-  maintainer for, on how a root is rebuilt from the rows read, is
-  `Replay`, and is not asked for. The SQL that reads a stream lives
-  in the type that loads a root, and reads into the event store row
-  type kept beside it. These are stated exceptions to that overlay's
-  rules that the record a read materializes into belongs to the
-  Application layer and, in an area that follows
-  `architecture-vertical-slice.md`, that the slice's handler holds and
-  runs the slice's SQL and reads into a record of the slice. This
-  overlay has no rule for how the event store rows and the projection
-  rows are written in one transaction. Ask the maintainer for one
-  before the first aggregate is persisted.
 - In an area that also follows `design-event-driven.md`: the outbox
   rows commit in the transaction that appends the domain events. The
   publisher builds no integration event from a domain event whose fact
