@@ -99,8 +99,7 @@ Testing
 - A handler that reaches a database is tested in
   `<Area>.IntegrationTests` against the real engine, and the failing test
   that motivates it is written there: the handler has no seam for a test
-  double, and the persistence overlays keep provider behavior out of unit
-  tests.
+  double.
 - Every other handler, and the types in `Domain/` and `Shared/`, are
   unit-tested in `<Area>.UnitTests`.
 - Host code that calls a handler — a page handler, controller, or

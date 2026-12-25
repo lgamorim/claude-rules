@@ -49,9 +49,12 @@ different scope need different subsets — even within the same tech stack:
 `tools/sync.ps1` copies a profile and its modules into a target repo, or audits
 one for drift with `-Check`. `tools/check.ps1` checks this repository itself:
 profile and example imports resolve, no module is dead weight, the lines a
-branch adds meet the hygiene rule, and the profile tables in `README.md` and
-`profiles/README.md` agree. It prints `file:line` for each failure and exits
-non-zero. `.github/workflows/check.yml` runs it on every push;
+branch adds meet the hygiene rule, the profile tables in `README.md` and
+`profiles/README.md` agree, and no `architecture-` or `design-` overlay
+holds a library name the script lists or the file name of an overlay
+written for a library. It prints `file:line` for each failure and exits
+non-zero.
+`.github/workflows/check.yml` runs it on every push;
 `.github/workflows/example-application.yml` runs the application example's
 build, tests, and `dotnet format --verify-no-changes` on a push that
 changes a file under `examples/application/` or that workflow file, and
@@ -67,15 +70,43 @@ changes a file under `examples/application/` or that workflow file, and
   (BenchmarkDotNet, EF Core, Testcontainers), never a specific repo name. The
   concrete repo→profile mapping belongs only in `README.md`, which never leaves
   this repo.
-- **`overlays/design-domain-model.md` names no library.** It names no
-  library, framework, or package, and no overlay written for one, such
-  as `overlays/persistence-efcore.md` or `overlays/frontend-mvc.md`.
-  Two things are not such names and stay: C# language constructs and
-  .NET base-library types, and the words its domain-exception rule
-  uses for the code that translates an exception and the code that
-  never does — endpoint, page handler, controller action, component,
-  middleware, filter, handler. A rule that ties its domain types to a
-  library or a framework lives in the overlay written for it.
+- **A pattern overlay names no library.** A pattern overlay is an
+  overlay whose file name starts with `architecture-` or `design-`. A
+  library overlay is any other overlay whose file name does not start
+  with `workflow-`. A pattern overlay names no library, framework, or
+  package, and no library overlay: neither by its file name, as
+  `overlays/persistence-efcore.md`, nor by the prefix of its file
+  name, as "the persistence overlays" names two.
+  References run one way: a rule that ties a pattern to a library
+  lives in the library overlay, which names the pattern overlay,
+  places the rule by a term a pattern overlay defines, or says what
+  a pattern overlay leaves another imported overlay to say.
+  Where that pattern overlay is area-scoped under
+  `overlays/architecture-areas.md`, the rule is written to bind only
+  the areas that follow it, since no library overlay is area-scoped.
+  A pattern overlay leaves room for such a rule by a term it defines,
+  as the Clean and Vertical Slice overlays define a persistence
+  location, or by referring to another imported overlay without
+  naming it. `tools/check.ps1` fails where a pattern overlay holds a
+  library overlay's file name or a name on the script's list of
+  library names; a change that adds a library overlay extends that
+  list so the check fails on each library name in the overlay's
+  title, and any other name joins the list on the maintainer's
+  instruction. The check knows no other library: the
+  review judges the rest. Four kinds of name are not names of a
+  library and stay in a pattern overlay:
+  - C# language constructs and .NET base-library types.
+  - Three the maintainer has ruled baseline: `System.Text.Json`;
+    `IServiceCollection`, with the dependency-injection container,
+    its scopes, and its lifetimes; and `BackgroundService`, with
+    hosted services.
+  - The .NET SDK and its build tooling: the name `Microsoft.NET.Sdk`;
+    an MSBuild property, item, or metadata whose value names no
+    library; `.editorconfig`; and a `dotnet` command the SDK itself
+    ships, as `dotnet pack`.
+  - The words for the kinds of code a web or UI framework has an
+    application write: endpoint, page, page handler, controller,
+    controller action, component, middleware, filter, handler.
 - **Graduate by file, not by conditional.** Claude treats all imported prose as
   active, so it cannot skip an "if solo…" paragraph in a team project. Anything
   that toggles on a condition the agent cannot observe in its context — team

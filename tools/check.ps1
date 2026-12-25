@@ -4,7 +4,7 @@
     that a script can decide, so the reviewer no longer checks them by eye.
 
 .DESCRIPTION
-    Runs four checks and prints one `file:line: message` line per failure:
+    Runs five checks and prints one `file:line: message` line per failure:
 
     1. Imports resolve. Every `@path` line in a profile manifest
        (`.claude/rules/profiles/*.md` except README.md) and in an example's
@@ -24,6 +24,14 @@
        in `README.md` and the one in `.claude/rules/profiles/README.md` hold
        the same rows, comparing cell text with Markdown links reduced to
        their link text.
+    5. Pattern overlays name no library. No overlay whose file name starts
+       with `architecture-` or `design-` holds the file name of a library
+       overlay — any other overlay whose file name does not start with
+       `workflow-` — or one of the library names listed in this script.
+       A file name counts when no letter, digit, `_`, or `-` adjoins it; a
+       library name counts when no letter, digit, or `_` does, and may be
+       wrapped across a line break. A failure names the line the match
+       starts on.
 
     Exits 0 when every check passes and 1 otherwise.
 
@@ -228,6 +236,63 @@ if ($tables[0].Count -gt 0 -and $tables[1].Count -gt 0) {
             Add-Failure $leftPath $left[$i].Line `
                 "profile table row differs from ${rightPath}:$($right[$i].Line)"
         }
+    }
+}
+
+# --- 5. Pattern overlays name no library --------------------------------------
+
+# Library names no pattern overlay may hold. A change that adds a library
+# overlay extends the list so that the check fails on each library name in
+# the overlay's title; any other name joins the list on the maintainer's
+# instruction, as the root CLAUDE.md says. Matching is
+# case-sensitive.
+$libraryNames = 'EF', 'dotnet ef', 'Entity Framework', 'EntityFrameworkCore',
+    'DbContext', 'Dapper', 'DbUp', 'Blazor', 'Razor', 'MVC', 'ASP.NET',
+    'AspNetCore', 'BenchmarkDotNet', 'Unity', 'Addressables'
+
+$overlays = @(Get-ChildItem (Join-Path $rulesRoot 'overlays') -Filter '*.md' |
+    Sort-Object Name)
+$patternOverlays = @($overlays | Where-Object {
+    $_.Name -like 'architecture-*' -or $_.Name -like 'design-*' })
+$libraryOverlays = @($overlays | Where-Object {
+    $patternOverlays -notcontains $_ -and $_.Name -notlike 'workflow-*' })
+
+# A file name counts when no letter, digit, `_`, or `-` adjoins it, so
+# `benchmarks.md` is not found inside `design-benchmarks.md`. A library
+# name counts when no letter, digit, or `_` adjoins it, so `EF` is found
+# in `EF-mapped`; each space in it matches any run of whitespace, so a
+# name wrapped across a line break is found too.
+$banned = @(
+    $libraryOverlays | ForEach-Object {
+        @{
+            Name    = $_.Name
+            What    = 'the library overlay'
+            Pattern = '(?<![\w-])' + [regex]::Escape($_.Name) + '(?![\w-])'
+        }
+    }
+    $libraryNames | ForEach-Object {
+        $name = $_
+        $words = $name.Split(' ') | ForEach-Object { [regex]::Escape($_) }
+        @{
+            Name    = $name
+            What    = 'the library name'
+            Pattern = '(?<!\w)' + ($words -join '\s+') + '(?!\w)'
+        }
+    }
+)
+
+foreach ($overlay in $patternOverlays) {
+    $text = (Read-Lines $overlay.FullName) -join "`n"
+    $found = foreach ($entry in $banned) {
+        foreach ($match in [regex]::Matches($text, $entry.Pattern)) {
+            [pscustomobject]@{
+                Line    = $text.Substring(0, $match.Index).Split("`n").Count
+                Message = "pattern overlay names $($entry.What) '$($entry.Name)'"
+            }
+        }
+    }
+    foreach ($item in @($found | Sort-Object Line, Message -Unique)) {
+        Add-Failure (Get-RepoPath $overlay.FullName) $item.Line $item.Message
     }
 }
 
