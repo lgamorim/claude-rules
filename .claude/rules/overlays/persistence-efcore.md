@@ -29,6 +29,34 @@ Add when the project maps entities with Entity Framework Core.
   configured) whose result would be identical on any provider. Keep those in the
   unit-test project and don't let them grow into provider assertions.
 
+The rules in the list below bind an area for which an imported overlay
+names a **persistence location**; a **host** is that overlay's term
+too. They bind no area, and no repo, for which none names one.
+
+- The `DbContext` and its mapping live in the persistence location,
+  and its migrations in the folder that overlay names for migration
+  files a tool generates, where it names one. Where
+  `frontend-blazor.md` is imported too, code that uses the `DbContext`
+  takes it from `IDbContextFactory<T>`, as that overlay requires.
+- The `DbContext` is `internal`, which the EF Core tools support.
+- `dotnet ef` runs with `--project` set to the project that holds the
+  persistence location and `--startup-project` set to a host, and that
+  host references `Microsoft.EntityFrameworkCore.Design` with
+  `PrivateAssets="all"`. Two kinds of host are never the startup
+  project. The first is a .NET MAUI, WinUI, or Azure Functions
+  application, or a host whose project sets the `RuntimeIdentifier`
+  property: the tools' documentation advises against each, and it stays
+  excluded on a machine where `dotnet ef` happens to run it. The second
+  is any other host `dotnet ef` cannot execute because of the platform
+  it targets; a host that fails for a defect in its own code is fixed,
+  not excluded. When every host is excluded, the project that holds the
+  persistence location is both target and startup project, and holds
+  the `Design` reference and an `internal sealed`
+  `IDesignTimeDbContextFactory<TContext>`.
+- Every `Microsoft.EntityFrameworkCore*` package and every ADO.NET
+  provider is a package whose purpose is to reach a database, so a
+  project that the overlay bars from such packages references none.
+
 With `design-domain-model.md`, the rules below bind the code that
 overlay binds: under `architecture-areas.md`, the areas whose rows name
 it. An entity, a value object, a root, and a domain event are that

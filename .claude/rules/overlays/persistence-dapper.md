@@ -75,12 +75,20 @@ declared in the slice's folder. The handler is tested under
 - `SqlMapper.AddTypeHandler` mutates process-wide static state: register
   handlers once — in the host's startup code, and in the `.IntegrationTests`
   project from a `[ModuleInitializer]` — never per call or per test.
+  In an area for which an imported overlay names a persistence location
+  and its persistence registration method, the type handlers live in
+  that location and are registered inside that method, which the host's
+  startup code calls.
 - Schema changes are versioned SQL scripts embedded as resources in the
   project that holds the repository types and applied by DbUp from a
   dedicated migrator console project under `src/`, run by the deployment
   pipeline before the host starts — never by the host at startup. They are
   checked into the repo as the only mechanism touching the schema; never
-  hand-edit the database.
+  hand-edit the database. That migrator is the schema migrator of an
+  imported overlay that defines one.
+- Dapper and every ADO.NET provider are packages whose purpose is to
+  reach a database, so a project that an imported overlay bars from
+  such packages references neither.
 - There is no in-memory stand-in for Dapper, and SQL is provider-specific, so
   repository code is tested only under `.IntegrationTests` against the
   production engine (Testcontainers), where core's TDD loop runs: the failing

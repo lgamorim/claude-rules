@@ -14,6 +14,8 @@ Razor Pages, or both.
 - Controllers and page handlers stay thin: bind, validate, call one
   application service, translate the result to an `IActionResult` or redirect.
   No business logic and no `DbContext` in a controller or `PageModel`.
+  Where an imported overlay names a **use-case entry**, that is the
+  application service.
 - `.cshtml` holds presentation logic only — loops and conditionals over the
   view model are fine; anything computing a business decision belongs in the
   view model or handler. A `@{ }` block that accumulates state is a smell.

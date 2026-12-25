@@ -12,6 +12,13 @@ SSR, Interactive Server, Interactive WebAssembly, or Auto).
   interactive components — depend on an abstraction with a server
   implementation and an HTTP-client implementation. Introduce that split only
   when a WASM/Auto mode is actually in use, not speculatively.
+- Where an imported overlay defines a **host** and a **use-case
+  entry**, a project whose components run in the browser on WebAssembly
+  is not a host and belongs to no area of that overlay. The abstraction
+  the rule above requires is declared in that project together with its
+  HTTP-client implementation. Its server implementation is host code:
+  it makes the one call that overlay has host code make, to the
+  operation's use-case entry.
 - DI lifetimes shift per mode: Scoped on Interactive Server means per-circuit
   (long-lived, one per tab), and on WebAssembly is effectively a singleton.
   Never treat a scoped service as per-operation; for EF Core use

@@ -26,8 +26,14 @@ Terms
   implementations of those interfaces and all other code of the area that
   reaches a database, the file system, the network, or a message broker.
 - A **host** is an executable project the deployment runs as the
-  application. The migrator of `persistence-dapper.md` is an executable
-  but not a host.
+  application. A **schema migrator** is an executable project the
+  deployment runs to apply schema changes. It is not a host.
+- Another imported overlay may place what it adds by three terms that
+  this overlay defines. The area's **persistence location** is the
+  project `<Area>.Infrastructure`. Its **persistence registration
+  method** is the one that project exposes, `Add<Name>Infrastructure`.
+  An operation's **use-case entry** is the type that host code's one
+  call goes to, as the rule on host code under Conventions says.
 
 Structure (adds to `core/architecture.md`)
 - Each layer is one project: `src/<Area>.Domain/`,
@@ -39,15 +45,14 @@ Structure (adds to `core/architecture.md`)
   and reaches Domain types through it, since project references flow
   transitively.
 - A host references the Application and Infrastructure projects of each
-  area it runs. Among the projects under `src/`, only a host and the
-  migrator — for the scripts it applies — reference an Infrastructure
-  project.
+  area it runs. Among the projects under `src/`, only a host and a
+  schema migrator — for the scripts it applies — reference an
+  Infrastructure project.
 - `<Area>.Domain` has no package reference except analyzers marked
   `PrivateAssets="all"`. `<Area>.Application` references no package whose
   purpose is to reach a database, the file system, the network, or a
-  message broker; with a persistence overlay imported, that excludes
-  every `Microsoft.EntityFrameworkCore*` package, Dapper, and ADO.NET
-  providers.
+  message broker; an imported overlay written for such a package says
+  that it is one.
 
 Conventions
 - Each I/O need of a use case is an interface declared in
@@ -74,32 +79,7 @@ Conventions
   call goes to a use case, or straight to an interface declared there
   when the operation is that single call: a use-case type that only
   forwards one call is not written. Code that sequences several calls is
-  a use case. The type called is the application service
-  `frontend-mvc.md` has a handler call.
-- With `persistence-efcore.md`: the `DbContext` is `internal` like every
-  other Infrastructure type, which the EF Core tools support. `dotnet ef`
-  runs with `--project` set to `<Area>.Infrastructure` and
-  `--startup-project` set to a host, and that host references
-  `Microsoft.EntityFrameworkCore.Design` with `PrivateAssets="all"`. Two
-  kinds of host are never the startup project. The first is a .NET MAUI,
-  WinUI, or Azure Functions application, or a host whose project sets
-  the `RuntimeIdentifier` property: the tools' documentation advises
-  against each, and it stays excluded on a machine where `dotnet ef`
-  happens to run it. The second is any other host `dotnet ef` cannot
-  execute because of the platform it targets; a host that fails for a
-  defect in its own code is fixed, not excluded. When every host is
-  excluded, `<Area>.Infrastructure` is both target and startup project,
-  and holds the `Design` reference and an `internal sealed`
-  `IDesignTimeDbContextFactory<TContext>`.
-- With `persistence-dapper.md`: its type handlers are registered inside
-  the Infrastructure registration method, which runs in the host's
-  startup code as that overlay requires.
-- With `frontend-blazor.md`: a project whose components run in the
-  browser on WebAssembly is not a host and belongs to no area. The
-  abstraction that overlay requires for such a component is declared in
-  that project together with its HTTP-client implementation; its server
-  implementation is host code that makes the one call into
-  `<Area>.Application`.
+  a use case.
 
 Testing
 - Each layer project gets its test projects by the archetype's naming,
