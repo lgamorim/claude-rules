@@ -38,10 +38,8 @@ Terms
 
 Structure (adds to `core/architecture.md`)
 - The area is the project `src/<Area>/`, a class library on
-  `Microsoft.NET.Sdk`. When its slices declare endpoints it takes ASP.NET
-  Core through `<FrameworkReference Include="Microsoft.AspNetCore.App" />`,
-  never through the Web SDK. A host is a project of its own under `src/`
-  and belongs to no area.
+  `Microsoft.NET.Sdk`. A host is a project of its own under `src/` and
+  belongs to no area.
 - `<Area>` references no other project under `src/`. A host references
   the project of each area it runs, and among the projects under `src/`
   only a host and a schema migrator — for the scripts it applies —
@@ -51,9 +49,10 @@ Structure (adds to `core/architecture.md`)
   is a plural noun naming what its use cases act on; `<UseCase>` is a
   verb phrase naming the one operation, e.g.
   `Features/Orders/PlaceOrder/`.
-- Each type in a slice is named `<UseCase>` followed by its role. Four
-  roles have fixed names: `<UseCase>Handler`, `<UseCase>Request`,
-  `<UseCase>Response`, and `<UseCase>Endpoint`.
+- Each type in a slice is named `<UseCase>` followed by its role. Three
+  roles have fixed names: `<UseCase>Handler`, `<UseCase>Request`, and
+  `<UseCase>Response`. A name another imported overlay fixes for a type
+  it has a slice declare is fixed like these.
 - Entities and the values they hold live in `Domain/`. Of the other
   types, one that a single slice uses lives in that slice's folder, and
   every other lives in `Shared/` unless a rule below places it or
@@ -73,11 +72,11 @@ Conventions
   interface stands between the handler and the database it reads or
   writes.
 - The area exposes one `public static` class, at the project root, with
-  two extension methods: `Add<Name>` on `IServiceCollection`, registering
-  every service the area provides, and — when its slices declare
-  endpoints — `Map<Name>Endpoints` on `IEndpointRouteBuilder`; `<Name>`
-  is the last segment of `<Area>`. A host calls them and registers or
-  maps nothing of the area itself.
+  the extension method `Add<Name>` on `IServiceCollection`, which
+  registers every service the area provides; `<Name>` is the last
+  segment of `<Area>`. A host calls it and registers nothing of the
+  area itself. A method another imported overlay has the area expose
+  to a host goes in that class too.
 - A type in the area is `public` only when a host uses it; every other
   type is `internal`. A `public` handler whose constructor takes an
   `internal` type declares that constructor `internal`, as the
@@ -87,14 +86,11 @@ Conventions
   the files in a folder `.editorconfig` marks `generated_code = true` —
   is exempt. The project grants `InternalsVisibleTo` to its own test
   projects and to no other assembly.
-- A use case served over a minimal-API route declares its endpoint in the
-  slice: `<UseCase>Endpoint` is a `static` class whose one method, `Map`,
-  takes an `IEndpointRouteBuilder` and maps the route to the handler, and
-  `Map<Name>Endpoints` calls each slice's `Map` explicitly, never by
-  scanning the assembly. A use case served any other way keeps the type
-  that serves it — a Razor page, controller, or component — in the host,
-  where it makes one call to the handler and translates the result into
-  the response.
+- The type that serves a use case — a page, controller, or component —
+  lives in the host, where it makes one call to the handler and
+  translates the result into the response. The exception is a type
+  another imported overlay has the slice declare: that overlay says
+  what the type is and how a host reaches it.
 
 Testing
 - Test projects follow the archetype's naming: `test/<Area>.UnitTests/`
@@ -113,5 +109,3 @@ Testing
   host's unit-test project, or in its `.IntegrationTests` project when
   the handler reaches a database; for that caller this replaces the
   unit-test placement another imported overlay gives.
-- A slice's endpoint is tested through a host, in that host's
-  `.IntegrationTests` project.

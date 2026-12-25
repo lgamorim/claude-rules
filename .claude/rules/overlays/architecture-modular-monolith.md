@@ -36,8 +36,8 @@ Terms
 - An **adapter** is the type through which a business module calls the
   contract interfaces of one other business module.
 - A **host** is an executable project the deployment runs as the
-  application. The migrator of `persistence-dapper.md` is an executable
-  but not a host.
+  application. A **schema migrator** is an executable project the
+  deployment runs to apply schema changes. It is not a host.
 - An **event**, its **publisher**, a **consumer**, the **outbox**, the
   **dispatcher**, and the **inbox** are those of
   `design-event-driven.md`.
@@ -160,25 +160,6 @@ Placement
   business module's projects under `src/`, only an adapter, such a
   consumer, and a registration method name a type of another business
   module's contracts project.
-- With `persistence-efcore.md`: no `DbContext` maps the tables of two
-  business modules. Where the rule under Data gives a business module
-  a schema, its `DbContext` sets that schema with `HasDefaultSchema`,
-  and the code that registers the `DbContext` calls
-  `MigrationsHistoryTable`, on the provider's options, with
-  `HistoryRepository.DefaultTableName` and that schema, so that the
-  table recording the business module's migrations is one of its own.
-  Where the business module declares an
-  `IDesignTimeDbContextFactory<TContext>`, the factory makes the same
-  call: `dotnet ef` then takes the options from the factory, not from
-  the registration.
-  `dotnet ef` is always run with `--context` naming the business
-  module's `DbContext`: a host that runs several business modules
-  registers a `DbContext` for each, and without `--context` the tool
-  finds more than one and stops.
-- Where `persistence-dapper.md` is imported and `persistence-efcore.md`
-  is not: a business module's scripts are embedded in its own project,
-  as that overlay places them, and create or change only its own
-  tables. The migrator applies the scripts of every business module.
 
 Testing
 - An adapter is unit-tested with a test double of the other business

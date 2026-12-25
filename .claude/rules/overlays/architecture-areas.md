@@ -14,9 +14,10 @@ starts with `architecture-` or `design-`, this file and
   across segments.
 - What an area-scoped overlay requires of an area's own files binds a
   file only when the file's row names that overlay.
-- What it requires of a project outside an area — a host, the migrator,
-  or any other project, in another area or in none — binds that project
-  in its dealings with each area whose row names the overlay.
+- What it requires of a project outside an area — a host, a schema
+  migrator, or any other project, in another area or in none — binds
+  that project in its dealings with each area whose row names the
+  overlay.
 - No file matches the `Paths` of two rows, and every overlay a row names
   is imported.
 - A file that matches no row is in no area. Core, the archetype, and the

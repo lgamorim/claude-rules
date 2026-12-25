@@ -19,7 +19,7 @@ the modules for a project archetype, so adopting the rules is a one-line import.
 .claude/rules/
   core/         every profile imports all five, or four when its archetype replaces architecture.md
   archetype/    pick exactly one: library, application, unity-package, unity-game
-  overlays/     orthogonal toggles: workflow, persistence, frontend,
+  overlays/     orthogonal toggles: workflow, persistence, frontend, API,
                 architecture, design, Unity engine, benchmarks
   profiles/     thin manifests composing the above (start here)
   templates/    skeletons consuming repos copy: path-scoped rules, reviewer subagent
@@ -102,7 +102,7 @@ both carries both.
 
 | Module | What it covers |
 |--------|----------------|
-| [`persistence-efcore.md`][efcore] | The ORM exception to "prefer records", mapping in `OnModelCreating`, migrations, real-engine integration tests, where the `DbContext` lives and how `dotnet ef` runs under an architecture overlay, and how the entities and value objects of the domain-model overlay are mapped. |
+| [`persistence-efcore.md`][efcore] | The ORM exception to "prefer records", mapping in `OnModelCreating`, migrations, real-engine integration tests, where the `DbContext` lives and how `dotnet ef` runs under an architecture overlay, a `DbContext` and migrations history per business module of a modular monolith, and how the entities and value objects of the domain-model overlay are mapped. |
 | [`persistence-dapper.md`][dapper] | Positional records bound through the constructor, explicit column lists, parameters only, `CommandDefinition` cancellation, a unit of work as one repository method under one `DbTransaction`, DbUp migrations, integration tests against the production engine. |
 
 #### Frontend
@@ -115,6 +115,16 @@ a hybrid app carries both.
 |--------|----------------|
 | [`frontend-mvc.md`][mvc] | Server-rendered Razor UI: Razor Pages by default, thin controllers/handlers, view models never domain entities, tag helpers, Post/Redirect/Get, global antiforgery, markup tested at the boundary via `WebApplicationFactory`. |
 | [`frontend-blazor.md`][blazor] | Blazor Web App across all render modes: static SSR by default, per-mode DI-lifetime and state rules, prerender double-execution, JS interop timing, disposal, bUnit-first testing. |
+
+#### API
+
+Add `api-aspnetcore.md` to an application that serves minimal-API routes or
+API controllers with ASP.NET Core and follows the Vertical Slice or the
+microservices overlay; where neither is imported it binds nothing.
+
+| Module | What it covers |
+|--------|----------------|
+| [`api-aspnetcore.md`][api-aspnetcore] | What ASP.NET Core adds under two architecture overlays: in a Vertical Slice area, a `<UseCase>Endpoint` per slice served over a minimal-API route, one `Map<Name>Endpoints` method for the host to call, and ASP.NET Core taken as a framework reference; under the microservices overlay, which routes are served contracts. |
 
 #### Architecture
 
@@ -131,8 +141,8 @@ of its own; it binds the whole repo.
 | Module | What it covers |
 |--------|----------------|
 | [`architecture-clean.md`][clean] | Clean, Onion, or Hexagonal layering, and what a layered application becomes under core's dependency rule: `Domain`/`Application`/`Infrastructure` projects per area with references pointing inward, I/O behind interfaces the Application layer declares, an all-`internal` Infrastructure behind one registration method, hosts that make one call into the Application layer per request, and the terms (persistence location, persistence registration method, use-case entry) by which a persistence or frontend overlay can place what it adds. |
-| [`architecture-vertical-slice.md`][vertical-slice] | Vertical Slice architecture: one class-library project per area, one folder per use case holding its handler, request, response, and endpoint, handlers that do their own data access with no interface between, area types `internal` unless a host uses them, one registration method and one endpoint-mapping method for the host to call, database-reaching handlers tested against the real engine, and the same three terms for a persistence or frontend overlay to place what it adds. |
-| [`architecture-modular-monolith.md`][modular-monolith] | A modular monolith: business modules that each follow the Clean or the Vertical Slice overlay, own their tables and schema, and reach each other only through an `<Area>.Contracts` project whose contract interfaces only read and through events; one adapter type for each other business module called, a `DbContext` and migrations history per business module, and a first dependency between two business modules asked of the maintainer. |
+| [`architecture-vertical-slice.md`][vertical-slice] | Vertical Slice architecture: one class-library project per area, one folder per use case holding its handler, request, and response, handlers that do their own data access with no interface between, area types `internal` unless a host uses them, one registration method for the host to call, database-reaching handlers tested against the real engine, and the same three terms for a persistence or frontend overlay to place what it adds. |
+| [`architecture-modular-monolith.md`][modular-monolith] | A modular monolith: business modules that each follow the Clean or the Vertical Slice overlay, own their tables and schema, and reach each other only through an `<Area>.Contracts` project whose contract interfaces only read and through events; one adapter type for each other business module called, and a first dependency between two business modules asked of the maintainer. |
 | [`architecture-microservices.md`][microservices] | One deployable among several, each in a repository of its own: no code or data store shared with another, one `<Remote>Client` for each remote system that declares its own wire records and returns only the application's types, a remote system's state changed only through an event, published through the outbox or received, with its `EventId` as idempotency key, served routes that change additively only, and no transaction beyond the application's database. Binds the whole repo, so no area row names it. |
 | [`architecture-areas.md`][areas] | Different architecture and design overlays on different parts of one repo: an `Area`/`Paths`/`Overlays` table in the root `CLAUDE.md` that says which area follows which overlay, edited only on the maintainer's instruction. |
 
@@ -189,6 +199,7 @@ other project that tracks performance.
 [dapper]: .claude/rules/overlays/persistence-dapper.md
 [mvc]: .claude/rules/overlays/frontend-mvc.md
 [blazor]: .claude/rules/overlays/frontend-blazor.md
+[api-aspnetcore]: .claude/rules/overlays/api-aspnetcore.md
 [clean]: .claude/rules/overlays/architecture-clean.md
 [vertical-slice]: .claude/rules/overlays/architecture-vertical-slice.md
 [modular-monolith]: .claude/rules/overlays/architecture-modular-monolith.md

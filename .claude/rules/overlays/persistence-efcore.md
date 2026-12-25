@@ -85,3 +85,25 @@ overlay's.
   call for each member: without those calls EF Core finds no
   constructor it can bind. An id that is a value object is mapped by
   its value converter like any other, and is the key.
+
+With `architecture-modular-monolith.md`, the rules below bind each
+business module, which is that overlay's term.
+
+- No `DbContext` maps the tables of two business modules.
+- Where that overlay's rule under Data gives a business module a
+  schema, its `DbContext` sets that schema with `HasDefaultSchema`,
+  and the code that registers the `DbContext` calls
+  `MigrationsHistoryTable`, on the provider's options, with
+  `HistoryRepository.DefaultTableName` and that schema, so that the
+  table recording the business module's migrations is one of its own.
+  Where the business module declares an
+  `IDesignTimeDbContextFactory<TContext>`, the factory makes the same
+  call: `dotnet ef` then takes the options from the factory, not from
+  the registration.
+- `dotnet ef` is always run with `--context` naming the business
+  module's `DbContext`: a host that runs several business modules
+  registers a `DbContext` for each, and without `--context` the tool
+  finds more than one and stops.
+
+With `architecture-microservices.md`, the body types of a served
+contract of that overlay hold no EF-mapped entity type.

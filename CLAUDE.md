@@ -31,8 +31,8 @@ different scope need different subsets — even within the same tech stack:
   `workflow-agent-review-solo.md` / `workflow-agent-review-team.md` (mutually
   exclusive opt-ins matched to the workflow posture), `persistence-efcore.md`,
   `persistence-dapper.md`, `benchmarks.md`, `frontend-mvc.md`,
-  `frontend-blazor.md`, `unity-engine.md`, `unity-addressables.md`,
-  `architecture-clean.md`,
+  `frontend-blazor.md`, `api-aspnetcore.md`, `unity-engine.md`,
+  `unity-addressables.md`, `architecture-clean.md`,
   `architecture-vertical-slice.md`, `architecture-areas.md`,
   `architecture-modular-monolith.md`, `architecture-microservices.md`,
   `design-event-driven.md`, `design-domain-model.md`, `design-cqrs.md`,

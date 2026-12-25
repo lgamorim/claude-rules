@@ -23,6 +23,14 @@ Add `overlays/frontend-mvc.md` when the app serves server-rendered Razor UI
 with Blazor. Both compose with `archetype/application.md`; a hybrid app may
 carry both.
 
+Add `overlays/api-aspnetcore.md` when the application serves minimal-API
+routes or API controllers with ASP.NET Core and the repo imports
+`overlays/architecture-vertical-slice.md` or
+`overlays/architecture-microservices.md`. Under the first it has a slice
+declare its endpoint and the area expose one method that maps them;
+under the second it says which routes are served contracts. Where
+neither is imported it binds nothing.
+
 Add `overlays/architecture-clean.md` when the application separates its
 Domain, Application, and Infrastructure layers into projects (Clean, Onion,
 or Hexagonal architecture; a layered application takes it too). It composes

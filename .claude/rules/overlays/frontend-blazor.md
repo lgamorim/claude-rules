@@ -19,6 +19,10 @@ SSR, Interactive Server, Interactive WebAssembly, or Auto).
   HTTP-client implementation. Its server implementation is host code:
   it makes the one call that overlay has host code make, to the
   operation's use-case entry.
+- With `architecture-microservices.md`: that overlay's rules on served
+  contracts bind a route the HTTP-client implementation calls as they
+  bind any other route. This rule defines no route as a served
+  contract and exempts none.
 - DI lifetimes shift per mode: Scoped on Interactive Server means per-circuit
   (long-lived, one per tab), and on WebAssembly is effectively a singleton.
   Never treat a scoped service as per-operation; for EF Core use

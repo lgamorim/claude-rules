@@ -32,16 +32,16 @@ Terms
   the application's **own** when no other deployable reads or writes
   what it holds.
 - A **client** is the type through which the code of one project calls
-  one remote system. The HTTP-client implementation of
-  `frontend-blazor.md` is another thing and keeps its qualifier.
+  one remote system. An HTTP-client implementation that another
+  imported overlay names is another thing and keeps its qualifier.
 - A **wire record** is a record a client declares for what it sends to
   its remote system or reads from it.
-- A **served contract** is a minimal-API route of the application, or
-  an action of a controller none of whose actions returns a view,
+- A **served contract** is an HTTP route of the application that an
+  imported overlay written for a web framework defines as one,
   together with the types of the bodies it reads and writes.
 - A **host** is an executable project the deployment runs as the
-  application. The migrator of `persistence-dapper.md` is an executable
-  but not a host.
+  application. A **schema migrator** is an executable project the
+  deployment runs to apply schema changes. It is not a host.
 - An **event**, its **publisher**, a **consumer**, the **outbox**, and
   the **dispatcher** are those of `design-event-driven.md`.
 
@@ -152,8 +152,13 @@ Changing a remote system's state
   the maintainer for one before the first such change.
 
 Served contracts
-- The body types of a served contract hold no entity — neither an
-  EF-mapped entity type nor an entity of `design-domain-model.md`.
+- Where no imported overlay defines which routes are served contracts,
+  this overlay has no rule for it. Ask the maintainer for one before
+  the first change that adds an HTTP route the application serves, or
+  that changes such a route's HTTP method, its route template, or the
+  type of a body it reads or writes, a member of that type included.
+- The body types of a served contract hold no entity of
+  `design-domain-model.md`.
 - A served contract is a contract with callers the repo cannot see.
   Once it is on the default branch its HTTP method and its route
   template never change, no member of a body type is renamed, removed,
@@ -178,8 +183,6 @@ Placement
   a client that a single slice uses, this is a stated exception to
   that overlay's folder rule, which sends such a type to the slice's
   folder. `Add<Name>` registers the client.
-- With `frontend-blazor.md`: the routes that overlay's HTTP-client
-  implementation calls are served contracts like any other.
 
 Testing
 - No test reaches a remote system. A test that runs a client gives it

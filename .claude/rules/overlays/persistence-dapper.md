@@ -86,6 +86,11 @@ declared in the slice's folder. The handler is tested under
   checked into the repo as the only mechanism touching the schema; never
   hand-edit the database. That migrator is the schema migrator of an
   imported overlay that defines one.
+- With `architecture-modular-monolith.md`, where `persistence-efcore.md`
+  is not imported: the scripts of a business module of that overlay
+  are embedded in its own project, as the rule above places them, and
+  create or change only its own tables. The migrator applies the
+  scripts of every business module.
 - Dapper and every ADO.NET provider are packages whose purpose is to
   reach a database, so a project that an imported overlay bars from
   such packages references neither.
